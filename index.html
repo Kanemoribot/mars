@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0716">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mars or Bust">
+<meta name="description" content="Mars or Bust: spin the Fortune Reactor, build a tech empire from a garage to a Mars colony, raid rival moguls and collect Innovation Cards.">
+<title>MARS OR BUST · Garage to Galaxy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0716'/%3E%3Ccircle cx='32' cy='34' r='20' fill='%23e8542f'/%3E%3Ccircle cx='24' cy='28' r='4' fill='%23b83a1e'/%3E%3Ccircle cx='38' cy='42' r='5' fill='%23b83a1e'/%3E%3Cpath d='M44 6 50 18 44 16 38 18Z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0716;--p1:#151030;--p2:#1f1845;--p3:#2a2160;--line:rgba(255,255,255,.09);--txt:#f5f2ff;--dim:#a39dcc;
+  --mars:#ff5a36;--mars2:#ff8a3d;--cyan:#3de0ff;--gold:#ffcc33;--good:#5dfc9a;--bad:#ff4d6d;--pink:#ff5ad1}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);overflow:hidden;overscroll-behavior:none;
+  font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+#app{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;
+  background:radial-gradient(120% 60% at 50% 0%,#24174d 0%,#0a0716 60%);padding-top:env(safe-area-inset-top,0px);will-change:transform}
+/* ---------- HUD ---------- */
+#hud{padding:8px 10px 6px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:5}
+.hrow{display:flex;align-items:center;gap:6px}
+#av{position:relative;width:44px;height:44px;flex:none}
+#av canvas{width:44px;height:44px;border-radius:50%;background:#2b2160;border:2px solid var(--gold)}
+#lvl{position:absolute;bottom:-4px;right:-4px;background:var(--gold);color:#2b1a00;font-weight:900;font-size:11px;border-radius:9px;padding:1px 5px;border:2px solid var(--bg)}
+.pill{display:flex;align-items:center;gap:5px;background:#0006;border:1px solid var(--line);border-radius:14px;padding:5px 9px;font-weight:900;font-size:15px;white-space:nowrap}
+.pill .plus{background:var(--good);color:#04301a;border-radius:8px;width:18px;height:18px;display:grid;place-items:center;font-size:14px;margin-left:2px}
+#cashP{flex:1;min-width:0}
+#cashN{overflow:hidden;text-overflow:ellipsis}
+.coin{width:18px;height:18px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font-size:11px;font-weight:900;
+  background:radial-gradient(circle at 35% 30%,#fff2a8,#f5b400 60%,#c98400);color:#7a4b00;box-shadow:0 0 8px #ffcc3388}
+.doge{background:radial-gradient(circle at 35% 30%,#ffe9b0,#e0a63a 60%,#a86f12);color:#5a3500}
+#shieldP{padding:5px 7px;font-size:13px;letter-spacing:-2px}
+.chiprow{display:flex;gap:6px}
+.chip{flex:1;display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#3a1d5e,#2a1650);border:1px solid #ff5ad155;border-radius:12px;padding:5px 9px;font-size:12px;font-weight:800;min-width:0}
+.chip .bar{flex:1;height:6px;background:#ffffff18;border-radius:4px;overflow:hidden;min-width:30px}
+.chip .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));width:0}
+.chip.rank{flex:0 0 auto;background:linear-gradient(90deg,#1d3a5e,#162a50);border-color:#3de0ff55}
+/* ---------- views ---------- */
+#views{flex:1;position:relative;min-height:0}
+.view{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.view.on{display:flex}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px 18px;touch-action:pan-y}
+/* spin view */
+#eraCard{position:relative;margin:2px 10px 0;border-radius:18px;overflow:hidden;flex:1 1 auto;min-height:118px;max-height:200px;border:1px solid var(--line);box-shadow:0 6px 24px #0008}
+#eraCard canvas{position:absolute;inset:0;width:100%;height:100%}
+#eraTop{position:absolute;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#eraName{font-weight:900;font-size:16px;text-shadow:0 2px 6px #000}
+#eraName small{display:block;font-size:11px;color:#fffc;font-weight:700}
+#eraStars{background:#0008;border-radius:10px;padding:3px 8px;font-weight:900;font-size:12px;color:var(--gold)}
+#quick{position:absolute;left:8px;right:8px;bottom:8px;display:flex;align-items:center;gap:8px;background:#0b0820d9;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 10px;backdrop-filter:blur(6px)}
+#quick .qi{font-size:22px}
+#quick .qt{flex:1;min-width:0;font-size:12px;font-weight:800;line-height:1.25}
+#quick .qt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quick .bar{height:5px;background:#ffffff18;border-radius:3px;margin-top:3px;overflow:hidden}
+#quick .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mars),var(--gold));width:0;transition:width .3s}
+.btn{border-radius:12px;padding:9px 12px;font-weight:900;font-size:14px;background:linear-gradient(#5dfc9a,#22c46a);color:#03301a;box-shadow:0 3px 0 #13804a;white-space:nowrap;transition:transform .06s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #13804a}
+
+.btn.gold{background:linear-gradient(#ffe066,#ffb31a);color:#3a2200;box-shadow:0 3px 0 #b36b00}
+.btn.red{background:linear-gradient(#ff7a59,#e8442a);color:#fff;box-shadow:0 3px 0 #9c2410}
+.btn.cy{background:linear-gradient(#7af0ff,#20b8e0);color:#02293a;box-shadow:0 3px 0 #0f7896}
+.btn small{display:block;font-size:10px;opacity:.85}
+.btn.no,.btn.gold.no,.btn.red.no,.btn.cy.no{background:#3a3370;color:#9e98cc;box-shadow:0 3px 0 #26205a}
+#machine{position:relative;margin:8px 10px 0;border-radius:22px;padding:8px 10px 10px;
+  background:linear-gradient(#3b2f7a,#231a52);border:2px solid #6b5cd6;box-shadow:0 0 0 3px #120c2e,0 10px 30px #000a,inset 0 2px 0 #ffffff22}
+#mtitle{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:1.5px;color:#cfc8ff;margin:0 4px 6px}
+#mtitle .t{background:linear-gradient(90deg,var(--gold),var(--mars2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:13px}
+#odo{font-family:ui-monospace,Menlo,monospace;background:#000;border-radius:6px;padding:2px 6px;color:var(--good);letter-spacing:2px;font-size:12px;border:1px solid #ffffff22}
+#reels{display:block;width:100%;height:clamp(118px,19vh,180px);border-radius:14px;background:#0a0716}
+#winTxt{position:absolute;left:0;right:0;bottom:-12px;text-align:center;pointer-events:none}
+#winTxt span{display:inline-block;background:#0a0716;border:2px solid var(--gold);border-radius:12px;padding:2px 12px;font-weight:900;font-size:14px;color:var(--gold);opacity:0;transform:scale(.6);transition:all .2s cubic-bezier(.2,1.6,.4,1)}
+#winTxt span.on{opacity:1;transform:scale(1)}
+#controls{padding:16px 10px 8px;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:center}
+#betBtn{height:58px;border-radius:16px;background:linear-gradient(#3b2f7a,#2a2160);border:2px solid #6b5cd6;font-weight:900;font-size:16px;line-height:1.05}
+#betBtn small{display:block;font-size:10px;color:var(--gold);letter-spacing:.5px;margin-top:2px}
+#spinBtn{height:72px;border-radius:22px;font-weight:900;font-size:26px;letter-spacing:1px;color:#fff;position:relative;
+  background:linear-gradient(#ff8a3d,#e8442a 60%,#c22f18);box-shadow:0 6px 0 #8a1e0c,0 10px 24px #ff5a3655,inset 0 2px 0 #ffffff55;transition:transform .07s}
+#spinBtn:active,#spinBtn.down{transform:translateY(4px);box-shadow:0 2px 0 #8a1e0c,0 6px 16px #ff5a3655,inset 0 2px 0 #ffffff55}
+#spinBtn small{display:block;font-size:10px;letter-spacing:.5px;opacity:.85;font-weight:800}
+#spinBtn.auto{background:linear-gradient(#5dfc9a,#16b35c);box-shadow:0 6px 0 #0c6b37,0 10px 24px #5dfc9a55}
+#spinBtn.empty{background:linear-gradient(#5a5290,#3a3370);box-shadow:0 6px 0 #26205a}
+#enBox{height:58px;border-radius:16px;background:#0006;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;position:relative}
+#enN{font-weight:900;font-size:17px}
+#enN .ic{color:var(--gold)}
+#enBar{width:80%;height:6px;background:#ffffff18;border-radius:4px;overflow:hidden}
+#enBar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--good));width:0}
+#enT{font-size:10px;color:var(--dim);font-weight:800}
+#enPlus{position:absolute;top:-8px;right:-6px;background:var(--good);color:#04301a;width:22px;height:22px;border-radius:11px;font-weight:900;display:grid;place-items:center;font-size:16px;box-shadow:0 2px 6px #0008}
+/* build view */
+#sceneBig{position:relative;height:220px;flex:none;margin:2px 10px 6px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+#sceneBig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sec{font-size:11px;font-weight:900;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin:10px 2px 7px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{display:flex;align-items:center;gap:10px;background:var(--p2);border:1px solid var(--line);border-radius:16px;padding:9px;margin-bottom:8px;position:relative;overflow:hidden}
+.card.flash{animation:fl .4s}
+@keyframes fl{0%{background:#4b3fa8}}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:27px;flex:none;background:#ffffff10;position:relative}
+.info{flex:1;min-width:0}
+.info .t{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .d{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.3}
+.stars{color:var(--gold);font-size:12px;letter-spacing:1px}
+.stars .off{color:#ffffff25}
+.dmg{color:var(--bad);font-weight:900}
+.tag{position:absolute;top:0;right:0;background:var(--bad);color:#fff;font-size:10px;font-weight:900;padding:3px 8px;border-bottom-left-radius:10px}
+.tag.g{background:var(--good);color:#04301a}
+.tag.y{background:var(--gold);color:#3a2200}
+/* cards view */
+.set{background:var(--p2);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.set h3{margin:0 0 2px;font-size:15px;display:flex;justify-content:space-between}
+.set .rw{font-size:11px;color:var(--dim);margin-bottom:8px}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.ic6{aspect-ratio:3/4;border-radius:8px;display:grid;place-items:center;font-size:20px;position:relative;border:1px solid #ffffff22;background:linear-gradient(160deg,#4b3fa8,#2a2160)}
+.ic6.miss{background:#ffffff08;filter:grayscale(1);opacity:.45}
+.ic6 .s{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:7px;color:var(--gold);letter-spacing:-1px}
+.ic6 .c{position:absolute;top:-5px;right:-5px;background:var(--mars);border-radius:7px;font-size:9px;font-weight:900;padding:0 4px}
+.r5{background:linear-gradient(160deg,#ffcc33,#ff5a36)!important;box-shadow:0 0 10px #ffcc3388}
+.r4{background:linear-gradient(160deg,#ff5ad1,#7b3fe0)!important}
+.r3{background:linear-gradient(160deg,#3de0ff,#3b4fd6)!important}
+.done{border-color:var(--good);box-shadow:0 0 0 1px var(--good) inset}
+/* rivals */
+.lb{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--p2);margin-bottom:6px;border:1px solid var(--line)}
+.lb.me{background:linear-gradient(90deg,#4b3fa8,#2a2160);border-color:var(--gold)}
+.lb .rk{width:24px;font-weight:900;color:var(--dim);text-align:center}
+.lb .fa{font-size:24px}
+.lb .nm{flex:1;font-weight:900;font-size:14px;min-width:0}
+.lb .nm small{display:block;font-weight:700;color:var(--dim);font-size:11px}
+.lb .nw{font-weight:900;color:var(--gold);font-size:13px}
+/* shop */
+.test{background:#ffcc3318;border:1px dashed #ffcc33aa;color:#ffe08a;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:700;line-height:1.4;margin:4px 0 10px}
+.hero{background:radial-gradient(120% 120% at 20% 0%,#ff8a3d,#c22f18 45%,#3b1a5e 100%);border:2px solid var(--gold);border-radius:20px;padding:14px;position:relative;overflow:hidden;margin-bottom:10px}
+.hero h2{margin:0;font-size:20px}
+.hero p{margin:4px 0 10px;font-size:13px;color:#fff;opacity:.92;line-height:1.4}
+.hero .big{font-size:44px;position:absolute;right:12px;top:8px;filter:drop-shadow(0 4px 8px #0008)}
+/* nav */
+#nav{display:flex;background:#0d0a22;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);position:relative;z-index:5}
+#nav button{flex:1;padding:7px 0 6px;font-size:10px;font-weight:900;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+#nav button .e{font-size:22px;transition:transform .15s}
+#nav button.on{color:var(--txt)}
+#nav button.on .e{transform:translateY(-2px) scale(1.12)}
+#nav button.on:after{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--mars)}
+#nav .bd{position:absolute;top:3px;left:calc(50% + 8px);background:var(--bad);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:none;place-items:center;padding:0 4px;border:2px solid #0d0a22}
+#nav .bd.on{display:grid}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:#05030fd0;backdrop-filter:blur(5px)}
+.ov.on{display:flex}
+.box{width:100%;max-width:370px;background:linear-gradient(#2a2160,#151030);border:1px solid #6b5cd6;border-radius:24px;padding:20px 16px 16px;text-align:center;box-shadow:0 20px 60px #000c;animation:pop .3s cubic-bezier(.2,1.6,.4,1);max-height:92vh;overflow-y:auto}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box h2{margin:2px 0 6px;font-size:22px}
+.box p{color:var(--dim);font-size:14px;line-height:1.45;margin:6px 0 12px}
+.box .em{font-size:52px;line-height:1.1}
+.box .btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.box .btns .btn{padding:13px;font-size:16px}
+.amt{font-size:34px;font-weight:900;color:var(--gold);margin:6px 0}
+.rewards{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.rw1{background:#0006;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:900;font-size:14px;display:flex;align-items:center;gap:5px}
+/* big win */
+#bigwin{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#ff8a3d55,#05030fe6 70%);}
+#bigwin.on{display:flex}
+#bwT{font-size:48px;font-weight:900;letter-spacing:1px;text-align:center;line-height:1;background:linear-gradient(#fff6c2,#ffcc33 50%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #8a3a00) drop-shadow(0 0 24px #ffcc33aa);animation:bw .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes bw{from{transform:scale(.2) rotate(-10deg)}}
+#bwN{font-size:40px;font-weight:900;color:#fff;margin-top:14px;text-shadow:0 3px 0 #000}
+#bwS{color:#ffe08a;font-weight:800;margin-top:6px;font-size:14px}
+#bwTap{margin-top:28px;font-size:13px;color:#fffa;font-weight:800;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+/* tweet toast */
+#tweet{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);width:min(94vw,440px);transform:translate(-50%,-140%);z-index:50;transition:transform .45s cubic-bezier(.2,1.3,.4,1);
+  background:#000;border:1px solid #333;border-radius:16px;padding:10px 12px;display:flex;gap:10px;box-shadow:0 10px 30px #000c;pointer-events:none}
+#tweet.on{transform:translate(-50%,0)}
+#tweet .ta{width:38px;height:38px;border-radius:50%;flex:none;background:#2b2160;overflow:hidden}
+#tweet .tb{flex:1;min-width:0;font-size:13px;line-height:1.35}
+#tweet .th{font-weight:900;font-size:13px}
+#tweet .th span{color:#8b8b8b;font-weight:600}
+#tweet .tv{color:#3de0ff}
+#tweet .tf{color:#8b8b8b;font-size:11px;margin-top:4px;display:flex;gap:14px}
+/* advisor */
+#adv{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);transform:translateX(-50%) translateY(20px);width:min(94vw,440px);z-index:20;display:flex;gap:8px;align-items:flex-end;opacity:0;pointer-events:none;transition:all .3s}
+#adv.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;cursor:pointer}
+#adv .orb{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle at 50% 50%,#fff 0 4px,#111 5px 13px,#3de0ff 14px,#0b0b14 17px);border:2px solid #3de0ff;box-shadow:0 0 14px #3de0ff88;animation:orb 3s ease-in-out infinite}
+@keyframes orb{50%{box-shadow:0 0 22px #3de0ffcc}}
+#adv .bub{background:#0b0b14f0;border:1px solid #3de0ff66;border-radius:14px 14px 14px 4px;padding:8px 11px;font-size:13px;font-weight:700;line-height:1.35}
+#adv .bub b{color:var(--cyan);font-size:11px;display:block;letter-spacing:.5px}
+/* toasts */
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 100px);z-index:45;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{background:linear-gradient(135deg,#3b2f7a,#231a52);border:1px solid var(--gold);border-radius:14px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 8px 24px #0009;max-width:92%;text-align:center;
+  animation:tin .35s cubic-bezier(.2,1.5,.4,1),tout .4s 2.6s forwards}
+@keyframes tin{from{transform:translateY(-16px) scale(.8);opacity:0}}
+@keyframes tout{to{transform:translateY(-10px);opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+/* attack / heist / pack */
+.targets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.tg{background:linear-gradient(#3b2f7a,#231a52);border:2px solid #6b5cd6;border-radius:16px;padding:14px 6px;font-size:40px;position:relative;transition:transform .1s}
+.tg:active{transform:scale(.95)}
+.tg small{display:block;font-size:11px;font-weight:800;color:var(--dim);margin-top:4px}
+.tg.hit{animation:shk .5s;background:linear-gradient(#ff7a59,#8a1e0c)}
+@keyframes shk{20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.vault{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.vt{aspect-ratio:1;border-radius:14px;font-size:30px;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#7a5a3a,#3d2a18);border:2px solid #a07a4a;box-shadow:inset 0 -4px 0 #0005;transition:transform .15s}
+.vt.open{background:radial-gradient(circle,#2a2160,#151030);border-color:#6b5cd6;animation:flip .35s}
+@keyframes flip{0%{transform:rotateY(90deg)}}
+.vt small{display:block;font-size:11px;font-weight:900;color:var(--gold)}
+.pack{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;perspective:600px}
+.pc{width:86px;height:120px;border-radius:12px;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.pc .f,.pc .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px}
+.pc .b{background:repeating-linear-gradient(45deg,#3b2f7a 0 8px,#2a2160 8px 16px);border:2px solid #6b5cd6;font-size:30px}
+.pc .f{transform:rotateY(180deg);background:linear-gradient(160deg,#4b3fa8,#2a2160);border:2px solid #ffffff44}
+.pc.fl{transform:rotateY(180deg)}
+.pc .f .e{font-size:38px}
+.pc .f .n{font-size:10px;font-weight:900;text-align:center;line-height:1.1;margin-top:4px}
+.pc .f .s{font-size:9px;color:var(--gold)}
+.pc .new{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--good);color:#04301a;font-size:9px;font-weight:900;padding:1px 6px;border-radius:6px}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.day{background:#0006;border:1px solid var(--line);border-radius:12px;padding:6px 2px;font-size:11px;font-weight:800}
+.day .e{font-size:22px;display:block}
+.day.got{opacity:.45}
+.day.now{border:2px solid var(--gold);background:#ffcc3322;animation:pulse 1.2s infinite}
+.day.d7{grid-column:span 2}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#splash{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 100%,#ff5a36 0%,#7a1f2e 30%,#1a0f2e 60%,#0a0716 100%);text-align:center;padding:24px}
+#splash h1{font-size:54px;line-height:.9;margin:0;font-weight:900;letter-spacing:-1px;background:linear-gradient(#fff,#ffd9a8 60%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #5a1a10)}
+#splash p{color:#ffe7d6;font-weight:700;margin:14px 0 26px;max-width:300px;line-height:1.45}
+#splash .btn{font-size:20px;padding:16px 40px;border-radius:18px}
+#splash .tiny{font-size:11px;color:#fff8;margin-top:18px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="hrow">
+      <div id="av"><canvas id="avC" width="88" height="88"></canvas><div id="lvl">1</div></div>
+      <div class="pill" id="cashP"><span class="coin">$</span><span id="cashN">0</span></div>
+      <button class="pill" id="dogeP"><span class="coin doge">Ð</span><span id="dogeN">0</span><span class="plus">+</span></button>
+      <button class="pill" id="shieldP" aria-label="Shields"></button>
+    </div>
+    <div class="chiprow">
+      <button class="chip" id="evChip"><span>🚀</span><span style="white-space:nowrap">Launch Week <span id="evT">4:00:00</span></span><span class="bar"><i id="evBar"></i></span></button>
+      <button class="chip rank" id="rkChip">🏆 <span id="rkN">#8</span></button>
+    </div>
+  </div>
+  <div id="views">
+    <section class="view on" id="v-spin">
+      <div id="eraCard"><canvas id="sceneMini"></canvas>
+        <div id="eraTop"><div id="eraName">The Garage<small>Day 1</small></div><div id="eraStars">★ 0/25</div></div>
+        <div id="quick"><span class="qi" id="qI">🛠️</span><div class="qt"><b id="qT">Desk</b><span id="qD">Build it</span><div class="bar"><i id="qBar"></i></div></div><button class="btn" id="qB">BUILD</button></div>
+      </div>
+      <div id="machine">
+        <div id="mtitle"><span class="t">⚛ FORTUNE REACTOR</span><span id="odo">00000</span></div>
+        <canvas id="reels"></canvas>
+        <div id="winTxt"><span id="winS">+$0</span></div>
+      </div>
+      <div id="controls">
+        <button id="betBtn">BET ×1<small>NORMAL</small></button>
+        <button id="spinBtn">SPIN<small>hold for auto</small></button>
+        <div id="enBox"><div id="enN"><span class="ic">⚡</span><span id="enV">50</span><span style="font-size:12px;color:var(--dim)">/<span id="enC">50</span></span></div><div id="enBar"><i></i></div><div id="enT">full</div><button id="enPlus">+</button></div>
+      </div>
+    </section>
+    <section class="view" id="v-build">
+      <div id="sceneBig"><canvas id="sceneB"></canvas></div>
+      <div class="scroll" id="buildList"></div>
+    </section>
+    <section class="view" id="v-cards"><div class="scroll" id="cardList"></div></section>
+    <section class="view" id="v-rivals"><div class="scroll" id="rivalList"></div></section>
+    <section class="view" id="v-shop"><div class="scroll" id="shopList"></div></section>
+  </div>
+  <nav id="nav">
+    <button data-v="spin" class="on"><span class="e">⚛️</span>Reactor<span class="bd"></span></button>
+    <button data-v="build"><span class="e">🏗️</span>Build<span class="bd"></span></button>
+    <button data-v="cards"><span class="e">🃏</span>Cards<span class="bd"></span></button>
+    <button data-v="rivals"><span class="e">🏆</span>Rivals<span class="bd"></span></button>
+    <button data-v="shop"><span class="e">🛒</span>Shop<span class="bd"></span></button>
+  </nav>
+</div>
+<div class="ov" id="ov"><div class="box" id="box"></div></div>
+<div id="bigwin"><div id="bwT">BIG WIN!</div><div id="bwN">$0</div><div id="bwS"></div><div id="bwTap">tap to collect</div></div>
+<div id="tweet"><div class="ta"><canvas id="twC" width="76" height="76" style="width:38px;height:38px"></canvas></div><div class="tb"><div class="th">Elan Tusk <span class="tv">✓</span> <span>@elantusk · now</span></div><div id="twT"></div><div class="tf"><span>💬 <i id="tw1"></i></span><span>🔁 <i id="tw2"></i></span><span>♡ <i id="tw3"></i></span></div></div></div>
+<div id="adv"><div class="orb"></div><div class="bub"><b>GROKKY · AI ADVISOR</b><span id="advT"></span></div></div>
+<div id="toasts"></div>
+<canvas id="fx"></canvas>
+<div id="splash">
+  <div style="font-size:60px;margin-bottom:6px">🚀</div>
+  <h1>MARS<br>OR BUST</h1>
+  <p>Day 1. A garage, a dream and a suspicious number of energy drinks.<br>Spin the Fortune Reactor. Build an empire. Occupy Mars.</p>
+  <button class="btn red" id="startB">START</button>
+  <div class="tiny">A parody game. All companies and people are fictional.</div>
+</div>
+<script>
+(() => {
+'use strict';
+// =====================================================================
+// DATA
+// =====================================================================
+const ERAS = [
+  {n:'The Garage', t:'Day 1. Just you and a dream.', sky:['#3a2418','#5a3a22'], gr:'#2a1a10', space:false, deco:['💡'],
+   b:[['Desk','🪑'],['Old PC','🖥️'],['Coffee Machine','☕'],['Server Rack','🗄️'],['Neon Sign','🔆']], tw:'Started a company in my garage. Mom says it\'s "a phase."'},
+  {n:'PayPail', t:'Email money. Revolutionary.', sky:['#0f1f3a','#1c3a66'], gr:'#101a2e', space:false, deco:['🌃'],
+   b:[['Payment Server','💳'],['Email Money','📧'],['Fraud Bot','🕵️'],['Open Office','🏢'],['Billboard','🪧']], tw:'PayPail just processed its first $1. Retiring early. Jk. Rockets next.'},
+  {n:'Tezla Motors', t:'Electric cars. Ludicrous speed.', sky:['#13284a','#3a6aa0'], gr:'#1d2b3a', space:false, deco:['☀️'],
+   b:[['Roadster','🏎️'],['Cyber Wedge','🛻'],['Gigafactory','🏭'],['Supercharger','🔌'],['Solar Roof','🔆']], tw:'Tezla Cyber Wedge revealed. The window is fine. Probably.'},
+  {n:'SpaceZ', t:'Rockets that land themselves.', sky:['#050818','#1a2a5a'], gr:'#2a2a3a', space:true, deco:['🌍'],
+   b:[['Launch Pad','🏁'],['Falcoon Booster','🚀'],['Drake Capsule','🛰️'],['Chopsticks Tower','🗼'],['Starshipp','🌌']], tw:'Caught the booster with chopsticks. Normal Tuesday.'},
+  {n:'The Bored Co.', t:'Traffic is boring. Tunnels are not.', sky:['#2a1a10','#4a2e1a'], gr:'#1a0f08', space:false, deco:['🕳️'],
+   b:[['Tunnel Borer','⚙️'],['Hyperloop Pod','🚄'],['Not-a-Flamethrower','🔥'],['Car Elevator','🛗'],['Tunnel Station','🚇']], tw:'Sold 20,000 not-a-flamethrowers. For roasting marshmallows. Legally.'},
+  {n:'Starlonk', t:'Internet from the sky.', sky:['#02040e','#0c1a3a'], gr:'#0a1430', space:true, deco:['🌏'],
+   b:[['Satellite','🛰️'],['Pizza-box Dish','📡'],['Sat Train','✨'],['Ground Station','🏗️'],['Laser Links','🔦']], tw:'Starlonk now has more satellites than I have unread DMs.'},
+  {n:'Neuralinc', t:'Chips for brains. What could go wrong?', sky:['#0c1a2a','#163a4a'], gr:'#0a2028', space:false, deco:['🧪'],
+   b:[['Neuro Chip','🧠'],['Robo Surgeon','🦾'],['Pong Monkey','🐒'],['Brain Scanner','🩻'],['Thought Keyboard','⌨️']], tw:'Our monkey beat me at Pong. Using its mind. I\'m fine.'},
+  {n:'Optimal Bots', t:'Humanoid robots. They dance.', sky:['#1a1a2a','#3a3a5a'], gr:'#202030', space:false, deco:['🔋'],
+   b:[['Robot Arm','🦿'],['Dancing Bot','🤖'],['Bot Factory','🏭'],['Mega Battery','🔋'],['Charging Dock','🔌']], tw:'Optimal Bot folded my laundry. Then asked for equity.'},
+  {n:'Y · The Everything App', t:'One app to rule them all.', sky:['#000000','#14141f'], gr:'#0a0a12', space:false, deco:['🐦'],
+   b:[['Bird Sanctuary','🕊️'],['Check Marks','☑️'],['Feed Servers','🗄️'],['Y Payments','💸'],['Meme Vault','🖼️']], tw:'Renamed everything to Y. Why? Exactly.'},
+  {n:'zAI Labs', t:'An AI that tells it like it is.', sky:['#05050f','#1a1040'], gr:'#0f0a24', space:false, deco:['⚡'],
+   b:[['GPU Cluster','🖲️'],['Colossal Datacenter','🏢'],['Power Plant','⚡'],['Liquid Cooling','❄️'],['Snarky Model','💬']], tw:'Our AI roasted me in my own keynote. Shipping it.'},
+  {n:'Mars Colony', t:'Occupy Mars. Finally.', sky:['#3a1208','#c2502a'], gr:'#8a2e14', space:false, deco:['🪐'],
+   b:[['Hab Dome','🏠'],['Greenhouse','🌱'],['Red Rover','🚙'],['Fuel Plant','⛽'],['Mars City','🏙️']], tw:'Occupy Mars. Achieved. Next: Occupy Jupiter? (jk... unless?)'},
+];
+const SYM = [
+  {k:'cash', e:'💵'}, {k:'bag', e:'💰'}, {k:'energy', e:'⚡'}, {k:'rocket', e:'🚀'}, {k:'shield', e:'🛡️'}, {k:'doge', e:'🐕'}, {k:'card', e:'🃏'}
+];
+const FILL_W = [30, 5, 12, 12, 10, 8, 10];
+// outcome table (per spin): triples are what make the reactor exciting
+const OUTCOMES = [['cash',12],['bag',1.6],['energy',4],['rocket',9],['shield',7],['doge',5],['card',5],['pair',35],['none',21.4]];
+const BETS = [[1,'NORMAL'],[2,'TURBO'],[3,'PLAID'],[5,'LUDICROUS'],[10,'MAX PLAID'],[25,'WARP'],[69,'NICE.']];
+const SETS = [
+  {n:'Garage Days', c:['🔧Soldering Iron','🍕Pizza Fund','🛋️Couch Office','📞Dial-up Dreams','🌐First Website','💡The Big Idea']},
+  {n:'Electric Dreams', c:['🔌Supercharger','☀️Solar Roof','🔋Power Wall','🏎️Ludicrous Mode','🛻Cyber Wedge','🌌Roadster in Orbit']},
+  {n:'Rocket Science', c:['🔥Velociraptor Engine','🛢️Water Tower Hop','🛰️Drake Capsule','🥢Chopsticks Catch','🎯Drone Ship Landing','🚀Starshipp']},
+  {n:'Meme Lord', c:['🐕Much Wow','🧯Not-a-Flamethrower','🪟"It\'s Fine" Window','🐦Bird Is Freed','💸Funding Secured','🌕Doge to the Moon']},
+  {n:'Deep Tech', c:['🕳️Bored Tunnel','🚄Hyperloop Pod','📡Starlonk Dish','🧠Neural Lace','🐒Pong Monkey','🤖Dancing Bot']},
+  {n:'Occupy Mars', c:['👕Occupy Mars Tee','🌱Martian Lettuce','🚙Red Rover','🏠Hab Dome','🌅Martian Sunrise','🪐Terraform']},
+];
+const RAR = [1,1,2,3,4,5];               // star rarity per slot in each set
+const RAR_W = {1:46,2:28,3:16,4:7.5,5:2.5};
+const CARDS = []; SETS.forEach((s,si)=>s.c.forEach((c,ci)=>{ const m = c.match(/^(\p{Extended_Pictographic}\uFE0F?)(.*)$/u); CARDS.push({id:si*6+ci, set:si, e:m?m[1]:'❓', n:m?m[2]:c, r:RAR[ci]}); }));
+const PACKS = {basic:{n:2,min:1,name:'Basic Pack',e:'📦'}, gold:{n:4,min:3,name:'Gold Pack',e:'🎁'}, mega:{n:6,min:4,name:'Mega Pack',e:'💎',newc:true}};
+const RIVALS = [
+  {n:'Jeff Bozzle', f:'🥚', tag:'"Blue Origami" rockets', r:2.4, fl:9000},
+  {n:'Mark Zuckerborg', f:'🥋', tag:'wants a cage match', r:1.5, fl:6000},
+  {n:'Sam Altmode', f:'🧑‍💻', tag:'"AGI by Tuesday"', r:1.15, fl:4000},
+  {n:'Bill Gatekeeper', f:'💾', tag:'still has a fax', r:0.9, fl:2600},
+  {n:'Tim Pineapple', f:'🍍', tag:'one more thing...', r:0.7, fl:1600},
+  {n:'Larry Pagerank', f:'🔎', tag:'searching for Mars', r:0.5, fl:900},
+  {n:'Warren Buffetline', f:'🥤', tag:'all-you-can-invest', r:0.33, fl:400},
+  {n:'Jack Dorsal', f:'🐬', tag:'misses his bird', r:0.18, fl:120},
+];
+const DAILY = [{e:10},{cash:6},{pack:'basic'},{e:25},{doge:10},{pack:'gold'},{e:60,pack:'mega'}];
+const EV_MS = [[10,{e:10}],[25,{pack:'basic'}],[45,{doge:5}],[70,{e:25}],[100,{pack:'gold'}],[140,{doge:15}],[200,{e:50}],[280,{pack:'mega'}]];
+const EV_LEN = 4*3600e3;
+const ENERGY_CAP = 50, REGEN = 90e3;
+const SPINS_NEED = [12,25,35,60,90,130,180,240,330,450,600]; // avg spins of income per company (pacing knob)
+const A = e => 100*Math.pow(3.5,e);
+const W_SUM = 70;
+const eraTotal = e => A(e)*2.33*SPINS_NEED[e];   // 2.33 = average payout per spin in A units (simulated)
+const bCost = (e,i,L) => Math.round(eraTotal(e)*(1+.2*i)*(1+.5*L)/W_SUM);
+const SPENDS = [
+  {id:'refill', e:'⚡', n:'Energy Refill', d:'+50 energy right now', c:20},
+  {id:'skip', e:'⏩', n:'Time Skip · 4 hours', d:'Collect 4h of empire revenue now', c:15},
+  {id:'shield', e:'🛡️', n:'Extra Shield', d:'+1 shield (max 3)', c:10},
+  {id:'gold', e:'🎁', n:'Gold Card Pack', d:'4 cards, one 3★ or better guaranteed', c:30},
+  {id:'mega', e:'💎', n:'Mega Card Pack', d:'6 cards, one 4★+ and a NEW card guaranteed', c:80},
+  {id:'coo', e:'🕴️', n:'Hire a COO', d:'Permanent: revenue ×2, offline cap 4h → 12h, auto-repairs attacks', c:150, once:true},
+  {id:'mult', e:'🪐', n:'Mars Multiplier', d:'Permanent: ×2 cash from every spin', c:300, once:true},
+];
+// Mock store SKUs: map 1:1 to Stripe Prices / App Store products when real payments land.
+const SKUS = [
+  {sku:'founder', e:'🧥', n:"Founder's Pack", d:'300 Ð · 200 ⚡ · Gold Pack · Founder hoodie for your avatar', p:2.99, once:true, g:{doge:300,e:200,pack:'gold',hoodie:1}},
+  {sku:'fuel', e:'⛽', n:'Launch Fuel', d:'150 ⚡ energy + Mega Pack', p:2.99, g:{e:150,pack:'mega'}, tag:'-50% TODAY'},
+  {sku:'d100', e:'🪙', n:'Pocket of Doge', d:'100 Ð', p:0.99, g:{doge:100}},
+  {sku:'d550', e:'💰', n:'Bag of Doge', d:'550 Ð (+10%)', p:4.99, g:{doge:550}, tag:'POPULAR'},
+  {sku:'d1200', e:'🏦', n:'Vault of Doge', d:'1,200 Ð (+20%)', p:9.99, g:{doge:1200}},
+  {sku:'d2600', e:'🌕', n:'To the Moon', d:'2,600 Ð (+30%)', p:19.99, g:{doge:2600}, tag:'BEST VALUE'},
+];
+const ADV = {
+  welcome:["I'm Grokky, your brutally honest AI advisor. Tap SPIN. Reactor go brrr."],
+  firstwin:["Cash! Now spend it before the board finds out. Tap BUILD."],
+  near:["So close. The universe is mocking you specifically.","One more symbol and that was huge. Spin again, obviously.","That's what we call 'almost funding secured'.","The third reel blinked. Cowards."],
+  big:["Okay, that was legitimately sick.","Line go up. Very scientific.","Buy high, build higher.","Even I didn't predict that. And I predict everything."],
+  low:["Fuel's getting low. Physics is cruel like that.","Energy refills over time. Or... *gestures at shop*. No pressure. Some pressure."],
+  out:["Out of fuel. Even rockets need to refuel. Come back soon, I'll be here judging."],
+  build:["Another one. You're a builder now.","Ship it. Fix it in prod.","Stars go up. Valuation goes brrr.","That's not a building, that's a lifestyle."],
+  attackW:["Direct hit. Nothing personal, just business. Okay, a little personal.","They'll feel that one in their quarterly report."],
+  shield:["Shield up. Like a firewall, but for feelings."],
+  tip:["Tip: hold SPIN for autospin.","Tip: bet LUDICROUS to multiply everything, including regret.","Tip: finish a card set for a massive payout.","Tip: shields protect your builds while you sleep.","Tip: Launch Week ends soon. FOMO is a feature, not a bug.","Tip: revenge attacks pay 50% more. Pettiness is profitable."],
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+// =====================================================================
+// STATE / SAVE
+// =====================================================================
+const KEY = 'marsorbust_v1';
+function fresh(){ return { v:1, cash:0, doge:25, energy:ENERGY_CAP, eAt:Date.now(), era:0, lv:[0,0,0,0,0], dmg:[0,0,0,0,0], stars:0, spins:0, bet:1,
+  shields:1, cards:{}, dupes:0, nw:0, colonies:0, streak:0, lastDaily:'', dailyIdx:0, ev:{id:0,pts:0,got:0}, rivals:RIVALS.map(r=>({nw:r.fl})),
+  log:[], coo:false, mult:false, hoodie:false, founder:false, receipts:[], lastSeen:Date.now(), tut:0, muted:false, nextRaid:0, created:Date.now() }; }
+let S = fresh();
+try{ const raw = localStorage.getItem(KEY); if (raw){ const o = JSON.parse(raw); S = Object.assign(fresh(), o); } }catch(e){}
+function save(){ S.lastSeen = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+setInterval(save, 5000);
+window.addEventListener('pagehide', save);
+
+// =====================================================================
+// UTIL
+// =====================================================================
+const $ = id => document.getElementById(id);
+const SUF = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc'];
+function fmt(n){ n = Math.floor(n); if (n < 1000) return String(n); const e = Math.min(SUF.length-1, Math.floor(Math.log10(n)/3)); const v = n/Math.pow(1000,e);
+  return (v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v)) + SUF[e]; }
+const money = n => '$'+fmt(n);
+function fmtT(ms){ let s = Math.max(0, Math.floor(ms/1000)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; }
+function wpick(list){ let t = 0; for (const x of list) t += x[1]; let r = Math.random()*t; for (const x of list){ if ((r -= x[1]) < 0) return x[0]; } return list[0][0]; }
+function fillSym(){ let t = 0; FILL_W.forEach(w=>t+=w); let r = Math.random()*t; for (let i=0;i<FILL_W.length;i++){ if ((r -= FILL_W[i]) < 0) return i; } return 0; }
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+const cashMult = () => (S.mult?2:1) * Math.pow(2, S.colonies);
+const spinBase = () => A(S.era) * cashMult();
+
+// =====================================================================
+// AUDIO (synthesized WebAudio)
+// =====================================================================
+let ac = null, master = null;
+function audio(){ if (ac){ if (ac.state==='suspended') ac.resume(); return; }
+  try{ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = S.muted?0:.5; master.connect(ac.destination); }catch(e){} }
+function tone(f,d,type='sine',v=.2,slide=0,delay=0){ if(!ac||S.muted) return; const t = ac.currentTime+delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f,t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide), t+d);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.03); }
+let nb = null;
+function noise(d,v=.2,f=1500,q=1,slide=1){ if(!ac||S.muted) return; if(!nb){ nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const c = nb.getChannelData(0); for (let i=0;i<c.length;i++) c[i] = Math.random()*2-1; }
+  const t = ac.currentTime, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; fl.type='bandpass'; fl.Q.value=q;
+  fl.frequency.setValueAtTime(f,t); if (slide!==1) fl.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t+d); }
+const arp = (base, steps, gap=.07, type='triangle', v=.15, d=.2) => steps.forEach((s,i)=>tone(base*Math.pow(2,s/12), d, type, v, 0, i*gap));
+const SFX = {
+  click(){ tone(800,.04,'triangle',.08); },
+  lever(){ noise(.25,.25,600,1.5,.3); tone(140,.2,'sawtooth',.08,2.5); },
+  tick(i){ tone(1200+i*80,.025,'square',.025); },
+  stop(i){ tone(220-i*20,.09,'triangle',.22,.5); noise(.06,.15,3000); },
+  antic(){ tone(300,1.0,'sawtooth',.06,3); tone(450,1.0,'sine',.05,3); },
+  small(){ arp(660,[0,4,7],.05,'triangle',.13,.14); },
+  win(){ arp(523,[0,4,7,12],.06,'triangle',.15,.2); noise(.2,.06,6000); },
+  big(){ arp(392,[0,4,7,12,16,19,24],.08,'triangle',.17,.3); arp(196,[0,7,12],.16,'sawtooth',.06,.5); },
+  jackpot(){ for (let k=0;k<3;k++) arp(523*Math.pow(2,k/4),[0,4,7,12,16],.06,'square',.06,.2); arp(262,[0,4,7,12,16,19,24,28],.1,'triangle',.18,.35); },
+  near(){ tone(500,.18,'triangle',.12,.7); tone(380,.3,'triangle',.12,.7,.15); },
+  build(){ arp(440,[0,7,12],.05,'square',.07,.12); noise(.15,.12,2500); },
+  coin(){ tone(1600+Math.random()*400,.06,'square',.04,1.3); },
+  whoosh(){ noise(.7,.3,300,.8,8); },
+  boom(){ noise(.8,.6,500,.5,.1); tone(90,.6,'sine',.5,.3); },
+  shield(){ tone(600,.3,'sine',.15,1.8); tone(900,.4,'triangle',.08,1.5,.08); },
+  flip(){ noise(.08,.15,4000); tone(900,.06,'triangle',.08,1.4); },
+  rare(){ arp(784,[0,4,7,12,16,24],.06,'sine',.15,.25); },
+  level(){ arp(523,[0,4,7,12,7,12,16],.07,'triangle',.15,.22); },
+  bad(){ tone(200,.35,'sawtooth',.12,.5); noise(.3,.2,700,1,.3); },
+  dig(){ noise(.12,.2,900,1,.5); },
+  tweet(){ tone(2400,.05,'sine',.08,1.4); tone(3000,.06,'sine',.06,1.2,.07); },
+};
+// =====================================================================
+// FX layer: coins, confetti, popups, shake
+// =====================================================================
+const fx = $('fx'), fctx = fx.getContext('2d'); let FW=0, FH=0, DPR=1;
+function resizeFx(){ DPR = Math.min(devicePixelRatio||1, 2.5); FW = innerWidth; FH = innerHeight; fx.width = FW*DPR; fx.height = FH*DPR; }
+let P = [], POPS = [], shakeT = 0, shakeA = 0;
+function coinBurst(x,y,n,spd=420,kind='coin'){ for (let i=0;i<n;i++){ const a = -Math.PI/2 + (Math.random()-.5)*2.6, s = spd*(.4+Math.random()*.8);
+  P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,g:900,l:1.4+Math.random()*.6,m:2,r:Math.random()*6,vr:(Math.random()-.5)*14,k:kind,c:pick(['#ffcc33','#ff5a36','#3de0ff','#5dfc9a','#ff5ad1','#fff']),sz:6+Math.random()*6}); } }
+function confetti(n){ for (let i=0;i<n;i++) P.push({x:Math.random()*FW,y:-20-Math.random()*200,vx:(Math.random()-.5)*80,vy:100+Math.random()*200,g:60,l:3,m:3,r:Math.random()*6,vr:(Math.random()-.5)*10,k:'conf',c:pick(['#ffcc33','#ff5a36','#3de0ff','#5dfc9a','#ff5ad1','#fff']),sz:5+Math.random()*5}); }
+function pop(x,y,txt,col='#ffcc33',size=26){ POPS.push({x,y,txt,col,size,t:0}); }
+function shake(a,t=.4){ shakeA = Math.max(shakeA,a); shakeT = Math.max(shakeT,t); }
+function center(el){ const r = el.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; }
+function drawFx(dt){
+  fctx.setTransform(DPR,0,0,DPR,0,0); fctx.clearRect(0,0,FW,FH);
+  for (const p of P){ p.vy += p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.r += p.vr*dt; p.l -= dt; const a = Math.max(0,Math.min(1,p.l*2)); fctx.globalAlpha = a;
+    if (p.k==='coin'){ const sx = Math.abs(Math.cos(p.r)); fctx.fillStyle = '#c98400'; fctx.beginPath(); fctx.ellipse(p.x,p.y+1,p.sz*sx+.5,p.sz,0,0,7); fctx.fill();
+      fctx.fillStyle = '#ffcc33'; fctx.beginPath(); fctx.ellipse(p.x,p.y,p.sz*sx+.5,p.sz,0,0,7); fctx.fill(); fctx.fillStyle='#fff6'; fctx.fillRect(p.x-p.sz*sx*.4,p.y-p.sz*.6,Math.max(1,p.sz*sx*.3),p.sz*.5); }
+    else if (p.k==='bill'){ fctx.save(); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle='#3ed47e'; fctx.fillRect(-p.sz*1.4,-p.sz*.7,p.sz*2.8,p.sz*1.4); fctx.fillStyle='#1d8a4c'; fctx.beginPath(); fctx.arc(0,0,p.sz*.45,0,7); fctx.fill(); fctx.restore(); }
+    else if (p.k==='spark'){ fctx.fillStyle = p.c; fctx.beginPath(); fctx.arc(p.x,p.y,Math.max(.1,p.sz*.4*a),0,7); fctx.fill(); }
+    else { fctx.save(); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle=p.c; fctx.fillRect(-p.sz/2,-p.sz/4,p.sz,p.sz/2); fctx.restore(); } }
+  P = P.filter(p => p.l > 0 && p.y < FH+40); if (P.length > 500) P.splice(0, P.length-500);
+  fctx.textAlign='center'; fctx.textBaseline='middle';
+  for (const q of POPS){ q.t += dt; q.y -= 50*dt; const k = q.t/1.1, s = q.size*(k<.12 ? .4+k*5 : 1);
+    fctx.globalAlpha = Math.max(0, 1-k*k); fctx.font = `900 ${s}px ui-rounded,system-ui,sans-serif`; fctx.lineWidth = 5; fctx.lineJoin='round'; fctx.strokeStyle='#120a2a'; fctx.strokeText(q.txt,q.x,q.y); fctx.fillStyle=q.col; fctx.fillText(q.txt,q.x,q.y); }
+  POPS = POPS.filter(q => q.t < 1.1);
+  fctx.globalAlpha = 1;
+  if (shakeT > 0){ shakeT -= dt; const a = shakeA*Math.max(0,shakeT)/.4; $('app').style.transform = `translate(${(Math.random()-.5)*a}px,${(Math.random()-.5)*a}px)`; if (shakeT<=0){ $('app').style.transform=''; shakeA=0; } }
+}
+
+// =====================================================================
+// AVATAR: wild-haired visionary founder (drawn in code)
+// =====================================================================
+function drawAvatar(c){ const x = c.getContext('2d'), w = c.width; x.clearRect(0,0,w,w); x.save(); x.scale(w/88,w/88);
+  x.fillStyle = '#2b2160'; x.fillRect(0,0,88,88);
+  // body / hoodie
+  x.fillStyle = S.hoodie ? '#111' : '#3a3f5a'; x.beginPath(); x.ellipse(44,92,34,26,0,0,7); x.fill();
+  if (S.hoodie){ x.fillStyle='#fff'; x.font='900 9px system-ui'; x.textAlign='center'; x.fillText('OCCUPY MARS',44,80); }
+  else { x.fillStyle='#fff'; x.beginPath(); x.moveTo(38,68); x.lineTo(44,80); x.lineTo(50,68); x.fill(); }
+  // face
+  x.fillStyle = '#f2c9a5'; x.beginPath(); x.ellipse(44,46,17,20,0,0,7); x.fill();
+  // wild hair
+  x.fillStyle = '#4a3122'; x.beginPath(); x.moveTo(24,44);
+  const sp = [[22,30],[28,34],[26,20],[34,28],[36,14],[42,25],[48,12],[50,25],[58,16],[56,29],[66,24],[60,36],[66,44]];
+  sp.forEach(p=>x.lineTo(p[0],p[1])); x.quadraticCurveTo(58,30,44,32); x.quadraticCurveTo(30,30,24,44); x.fill();
+  // eyes, brows, smirk
+  x.fillStyle='#1a1020'; x.beginPath(); x.arc(37,47,2.2,0,7); x.arc(51,47,2.2,0,7); x.fill();
+  x.strokeStyle='#4a3122'; x.lineWidth=2; x.beginPath(); x.moveTo(33,41); x.lineTo(40,40); x.moveTo(48,40); x.lineTo(55,42); x.stroke();
+  x.strokeStyle='#8a4a3a'; x.lineWidth=2; x.lineCap='round'; x.beginPath(); x.moveTo(38,57); x.quadraticCurveTo(46,61,52,55); x.stroke();
+  x.restore(); }
+
+// =====================================================================
+// ERA SCENE (canvas): your empire grows here
+// =====================================================================
+const scenes = [{c:$('sceneMini'), big:false}, {c:$('sceneB'), big:true}];
+const slotPunch = [0,0,0,0,0];
+const SLOTX = [.13,.32,.5,.68,.87], SLOTY = [.62,.5,.62,.5,.62];
+const sceneStars = Array.from({length:60},()=>({x:Math.random(),y:Math.random()*.7,s:Math.random()*1.6+.3,p:Math.random()*6}));
+let smoke = [];
+function sizeCanvas(c){ const r = c.getBoundingClientRect(); const w = Math.round(r.width*DPR), h = Math.round(r.height*DPR); if (c.width!==w||c.height!==h){ c.width=w; c.height=h; } return [r.width, r.height]; }
+function drawScene(sc, now, dt){
+  const c = sc.c; if (!c.offsetParent) return; const [w,h] = sizeCanvas(c); const x = c.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0);
+  const E = ERAS[S.era];
+  const g = x.createLinearGradient(0,0,0,h); g.addColorStop(0,E.sky[0]); g.addColorStop(1,E.sky[1]); x.fillStyle=g; x.fillRect(0,0,w,h);
+  if (E.space || S.era>=8){ for (const s of sceneStars){ x.globalAlpha = .3+.6*Math.abs(Math.sin(now*1.2+s.p)); x.fillStyle='#fff'; x.fillRect(s.x*w,s.y*h,s.s,s.s); } x.globalAlpha=1; }
+  // deco: big background emoji / planet
+  x.globalAlpha = .9; x.font = `${h*.32}px system-ui`; x.textAlign='center'; x.textBaseline='middle';
+  if (S.era===3||S.era===5){ x.globalAlpha=.85; x.fillStyle = S.era===3?'#2a6ad6':'#1a4aa6'; x.beginPath(); x.arc(w*.82,h*1.25,h*.9,0,7); x.fill(); x.fillStyle='#3a9a5a'; x.beginPath(); x.arc(w*.7,h*1.0,h*.25,0,7); x.fill(); }
+  else if (S.era===10){ x.fillStyle='#ffd0a0'; x.globalAlpha=.8; x.beginPath(); x.arc(w*.82,h*.2,h*.08,0,7); x.fill(); }
+  else { x.globalAlpha=.18; x.fillText(E.deco[0], w*.85, h*.25); }
+  x.globalAlpha=1;
+  // satellites zipping by in sky eras
+  if (S.era>=5 && S.era!==6 && S.era!==7){ for (let k=0;k<6;k++){ const px = ((now*30 + k*70) % (w+40)) - 20; x.fillStyle='#fff'; x.globalAlpha=.7; x.fillRect(px, h*.12 + k*3, 2, 2); } x.globalAlpha=1; }
+  // ground
+  x.fillStyle = E.gr; x.beginPath(); x.moveTo(0,h*.72); for (let k=0;k<=10;k++) x.lineTo(k/10*w, h*.72 + Math.sin(k*1.7+S.era)*4); x.lineTo(w,h); x.lineTo(0,h); x.fill();
+  x.fillStyle='#ffffff10'; x.fillRect(0,h*.72,w,2);
+  // buildings
+  const big = sc.big, baseSz = big ? Math.min(w/7, h*.2) : Math.min(w/8.5, h*.24);
+  for (let i=0;i<5;i++){
+    const L = S.lv[i], bx = SLOTX[i]*w, by = (big?SLOTY[i]:SLOTY[i]+.02)*h;
+    slotPunch[i] = Math.max(0, slotPunch[i]-dt*3);
+    const pun = 1 + .35*Math.sin(Math.min(1,slotPunch[i])*Math.PI);
+    // shadow / pad
+    x.fillStyle='#0006'; x.beginPath(); x.ellipse(bx, by+baseSz*.55, baseSz*.6, baseSz*.15, 0, 0, 7); x.fill();
+    if (L===0){ x.globalAlpha=.55; x.setLineDash([4,4]); x.strokeStyle='#fff'; x.lineWidth=1.5; x.beginPath(); x.arc(bx,by,baseSz*.45,0,7); x.stroke(); x.setLineDash([]);
+      x.font = `${baseSz*.5}px system-ui`; x.fillText('🏗️', bx, by); x.globalAlpha=1; }
+    else { const s = baseSz*(.62 + L*.1)*pun;
+      if (L===5){ x.globalAlpha=.25+.15*Math.sin(now*3+i); x.fillStyle='#ffcc33'; x.beginPath(); x.arc(bx,by,s*.75,0,7); x.fill(); x.globalAlpha=1; }
+      x.save(); x.translate(bx, by + baseSz*.5); x.scale(1, 1 + .04*Math.sin(now*2+i)); x.font = `${s}px system-ui`; x.textBaseline='bottom'; x.fillText(ERAS[S.era].b[i][1], 0, s*.15); x.restore();
+      if (S.dmg[i]){ x.font = `${baseSz*.4}px system-ui`; x.fillText('🔥', bx+s*.3, by-s*.25+Math.sin(now*8)*2);
+        if (Math.random()<dt*(big?3:1.5)) smoke.push({sc:big, x:bx+(Math.random()-.5)*10, y:by-s*.3, l:1.5}); } }
+    // stars
+    if (big || w > 200){ const sz = big?10:7; x.font = `900 ${sz}px system-ui`; for (let k=0;k<5;k++){ x.fillStyle = k<L ? '#ffcc33' : '#ffffff30'; x.fillText('★', bx + (k-2)*sz*.95, by + baseSz*.78); } }
+  }
+  for (const s of smoke){ if (s.sc!==big) continue; s.y -= 18*dt; s.l -= dt*(big?.5:.25); x.globalAlpha = Math.max(0,s.l*.25); x.fillStyle='#888'; x.beginPath(); x.arc(s.x, s.y, 4+(1.5-s.l)*6, 0, 7); x.fill(); }
+  smoke = smoke.filter(s=>s.l>0); x.globalAlpha=1;
+}
+
+// =====================================================================
+// FORTUNE REACTOR (slot machine)
+// =====================================================================
+const rc = $('reels'), rx = rc.getContext('2d');
+const reels = [0,1,2].map(i => ({strip:[fillSym(),fillSym(),fillSym(),fillSym()], pos:1, from:1, to:1, t0:0, dur:0, done:true, lastTick:1}));
+let spinning = false, spinResult = null, winGlow = 0, winSyms = [], anticip = false, lights = 0;
+function easeOutBack(t){ const c1 = 1.1, c3 = c1+1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); }
+function drawReels(now, dt){
+  const [w,h] = sizeCanvas(rc); rx.setTransform(DPR,0,0,DPR,0,0); rx.clearRect(0,0,w,h);
+  const pad = 6, gap = 6, rw = (w - pad*2 - gap*2)/3, cell = h/2.15, cy = h/2;
+  lights += dt*(spinning?14:2);
+  for (let i=0;i<3;i++){
+    const R = reels[i], x0 = pad + i*(rw+gap);
+    if (!R.done){ const t = Math.min(1,(now - R.t0)/R.dur); R.pos = R.from + (R.to - R.from)*easeOutBack(t);
+      const fl = Math.floor(R.pos); if (fl !== R.lastTick){ R.lastTick = fl; SFX.tick(i); }
+      if (t >= 1){ R.pos = R.to; R.done = true; SFX.stop(i); shake(3,.15); onReelStop(i); } }
+    // reel bg
+    const g = rx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#0b0820'); g.addColorStop(.5,'#2a2160'); g.addColorStop(1,'#0b0820');
+    rx.fillStyle = g; rx.beginPath(); rx.roundRect ? rx.roundRect(x0,0,rw,h,10) : rx.rect(x0,0,rw,h); rx.fill();
+    if (anticip && i===2 && !R.done){ rx.fillStyle = `rgba(255,204,51,${.15+.15*Math.sin(now/60)})`; rx.fillRect(x0,0,rw,h); }
+    rx.save(); rx.beginPath(); rx.rect(x0,0,rw,h); rx.clip();
+    const base = Math.floor(R.pos);
+    const speed = R.done ? 0 : Math.abs(R.to - R.pos);
+    for (let k = base-2; k <= base+2; k++){
+      const si = R.strip[((k % R.strip.length)+R.strip.length)%R.strip.length];
+      const y = cy + (R.pos - k)*cell; if (y < -cell || y > h+cell) continue;
+      const isWin = R.done && winGlow>0 && k===Math.round(R.pos) && winSyms[i];
+      const sz = cell*.62*(isWin ? 1 + .12*Math.sin(now/90) : 1);
+      rx.font = `${sz}px system-ui`; rx.textAlign='center'; rx.textBaseline='middle';
+      if (speed > 2){ rx.globalAlpha = .35; rx.fillText(SYM[si].e, x0+rw/2, y - cell*.18); }
+      rx.globalAlpha = k===Math.round(R.pos) || !R.done ? 1 : .45;
+      if (isWin){ rx.globalAlpha=1; rx.shadowColor='#ffcc33'; rx.shadowBlur=18; }
+      rx.fillText(SYM[si].e, x0+rw/2, y); rx.shadowBlur=0;
+    }
+    rx.restore(); rx.globalAlpha=1;
+    // glass
+    const gl = rx.createLinearGradient(0,0,0,h); gl.addColorStop(0,'#0a0716ee'); gl.addColorStop(.22,'#0a071600'); gl.addColorStop(.78,'#0a071600'); gl.addColorStop(1,'#0a0716ee');
+    rx.fillStyle = gl; rx.fillRect(x0,0,rw,h);
+  }
+  // payline
+  rx.strokeStyle = winGlow>0 ? `rgba(255,204,51,${.6+.4*Math.sin(now/80)})` : 'rgba(255,90,54,.55)'; rx.lineWidth = winGlow>0?3:2;
+  rx.beginPath(); rx.moveTo(2,cy); rx.lineTo(8,cy); rx.moveTo(w-8,cy); rx.lineTo(w-2,cy); rx.stroke();
+  rx.fillStyle = winGlow>0?'#ffcc33':'#ff5a36'; rx.beginPath(); rx.moveTo(0,cy-6); rx.lineTo(6,cy); rx.lineTo(0,cy+6); rx.fill(); rx.beginPath(); rx.moveTo(w,cy-6); rx.lineTo(w-6,cy); rx.lineTo(w,cy+6); rx.fill();
+  winGlow = Math.max(0, winGlow - dt*.5);
+}
+// machine border chasing lights (CSS box-shadow is static, so we animate dots via canvas-free DOM)
+const machine = $('machine');
+// =====================================================================
+// OVERLAY QUEUE (so packs / attacks / big wins never collide)
+// =====================================================================
+const Q = []; let ovActive = false;
+function showOv(fn){ Q.push(fn); if (!ovActive) nextOv(); }
+function nextOv(){ const fn = Q.shift(); if (!fn){ ovActive = false; maybeAuto(); return; } ovActive = true; fn(); }
+function closeOv(){ $('ov').classList.remove('on'); $('bigwin').classList.remove('on'); setTimeout(nextOv, 140); }
+function openBox(html){ $('box').innerHTML = html; $('ov').classList.add('on'); $('box').style.animation='none'; void $('box').offsetWidth; $('box').style.animation=''; }
+function toast(h){ const d = document.createElement('div'); d.className='toast'; d.innerHTML = h; $('toasts').appendChild(d); setTimeout(()=>d.remove(), 3100); }
+let advUntil = 0, advLast = 0;
+function say(k, force){ const now = Date.now(); if (!force && now - advLast < 11000) return; advLast = now;
+  $('advT').textContent = ADV[k] ? pick(ADV[k]) : k; $('adv').classList.add('on'); advUntil = now + 5200; }
+function tweet(t){ $('twT').textContent = t; $('tw1').textContent = fmt(200+Math.random()*9000); $('tw2').textContent = fmt(1000+Math.random()*40000); $('tw3').textContent = fmt(10000+Math.random()*400000);
+  drawAvatar($('twC')); $('tweet').classList.add('on'); SFX.tweet(); clearTimeout(tweet._t); tweet._t = setTimeout(()=>$('tweet').classList.remove('on'), 4800); }
+function rw(g){ const a = []; if (g.cash) a.push(`<div class="rw1"><span class="coin">$</span>${money(g.cash)}</div>`); if (g.e) a.push(`<div class="rw1">⚡ ${g.e}</div>`);
+  if (g.doge) a.push(`<div class="rw1"><span class="coin doge">Ð</span>${g.doge}</div>`); if (g.pack) a.push(`<div class="rw1">${PACKS[g.pack].e} ${PACKS[g.pack].name}</div>`); if (g.shield) a.push(`<div class="rw1">🛡️ +${g.shield}</div>`);
+  return `<div class="rewards">${a.join('')}</div>`; }
+function grant(g, src){
+  if (g.cash) S.cash += g.cash; if (g.e) S.energy += g.e; if (g.doge) S.doge += g.doge; if (g.shield) S.shields = Math.min(3, S.shields + g.shield);
+  if (g.pack) openPack(g.pack, src);
+}
+
+// =====================================================================
+// ENERGY
+// =====================================================================
+function regen(){ const now = Date.now(); if (S.energy < ENERGY_CAP){ const n = Math.floor((now - S.eAt)/REGEN); if (n>0){ S.energy = Math.min(ENERGY_CAP, S.energy+n); S.eAt += n*REGEN; } } if (S.energy >= ENERGY_CAP) S.eAt = now; }
+
+// =====================================================================
+// SPIN
+// =====================================================================
+let autoSpin = false, oddReel = 2, nearSym = -1;
+const SI = k => SYM.findIndex(s=>s.k===k);
+function scripted(n){ return ({1:'cash',3:'rocket',4:'nearbag',6:'doge',8:'card',11:'bag',2:'pair',5:'pair'})[n]; }
+function doSpin(){
+  if (spinning || ovActive) return;
+  regen();
+  if (S.energy < S.bet){ const ok = BETS.filter(b=>b[0]<=S.energy).pop(); if (ok){ S.bet = ok[0]; updBet(); } else { autoSpin = false; updSpinBtn(); outOfEnergy(); return; } }
+  const wasFull = S.energy >= ENERGY_CAP; S.energy -= S.bet; if (wasFull && S.energy < ENERGY_CAP) S.eAt = Date.now();
+  S.spins++; $('odo').textContent = String(S.spins).padStart(5,'0');
+  let type = scripted(S.spins) || wpick(OUTCOMES); let res, near = false; anticip = false; nearSym = -1; oddReel = 2;
+  if (type==='nearbag'){ type='pair'; res = [SI('bag'),SI('bag'),SI('cash')]; near = true; nearSym = SI('bag'); }
+  else if (type==='pair'){ const ps = wpick([['cash',40],['bag',12],['energy',14],['rocket',12],['shield',8],['doge',7],['card',7]]); const p = SI(ps);
+    oddReel = Math.random()<.7 ? 2 : Math.floor(Math.random()*2); let o; do { o = fillSym(); } while (o===p);
+    res = [p,p,p]; res[oddReel] = o; near = Math.random()<.6 || ps==='bag'; if (near) nearSym = p; }
+  else if (type==='none'){ do { res = [fillSym(),fillSym(),fillSym()]; } while (res[0]===res[1] || res[1]===res[2] || res[0]===res[2]); }
+  else { const s = SI(type); res = [s,s,s]; if (Math.random()<.45) anticip = true; }
+  if (near && oddReel===2) anticip = true;
+  spinResult = {type, res, near, bet:S.bet};
+  const now = performance.now();
+  reels.forEach((R,i) => {
+    const L = R.strip.length, at = k => R.strip[((k%L)+L)%L];
+    const ns = [at(R.to-1), at(R.to), at(R.to+1)];
+    const F = 1 + 16 + i*5 + (anticip && i===2 ? 10 : 0);
+    while (ns.length < F+4) ns.push(fillSym());
+    ns[F] = res[i]; if (near && i===oddReel){ ns[F+1] = nearSym; ns[F-1] = nearSym; }
+    R.strip = ns; R.from = 1; R.pos = 1; R.to = F; R.t0 = now; R.dur = 950 + i*330 + (anticip && i===2 ? 1200 : 0); R.done = false; R.lastTick = 1;
+  });
+  spinning = true; winGlow = 0; winSyms = [false,false,false]; $('winS').classList.remove('on');
+  SFX.lever(); updHud(true);
+  if (S.tut===1) S.tut = 2;
+}
+function onReelStop(i){ if (i===1 && anticip){ SFX.antic(); } if (i===2) setTimeout(resolve, 120); }
+function resolve(){
+  spinning = false; const r = spinResult, bet = r.bet, B = spinBase()*bet, res = r.res; let cash = 0, label = '', tier = 0, after = null;
+  const rockets = res.filter(x=>x===SI('rocket')).length; if (rockets) addEv(rockets*2*bet);
+  const cpos = center($('reels'));
+  switch (r.type){
+    case 'cash': cash = B*pick([3,3,4,5,5,6,8,12]); label = 'TRIPLE CASH!'; tier = 2; break;
+    case 'bag': cash = 42*B; label = '420 JACKPOT!'; tier = 4; break;
+    case 'energy': { const e = 5*bet; S.energy += e; label = `+${e} ⚡ ENERGY!`; tier = 2; pop(cpos.x, cpos.y-30, `+${e} ⚡`, '#ffcc33', 34); break; }
+    case 'rocket': label = 'ROCKET ATTACK!'; tier = 2; after = () => showOv(() => attack(B)); break;
+    case 'shield': if (S.shields < 3){ S.shields++; label = '+1 SHIELD 🛡️'; SFX.shield(); say('shield'); } else { cash = 2*B; label = 'SHIELDS FULL · CASH'; } tier = 1; break;
+    case 'doge': label = 'DOGE HEIST!'; tier = 2; after = () => showOv(() => heist(B)); break;
+    case 'card': label = bet>=10 ? 'MEGA CARD PACK!' : 'GOLD CARD PACK!'; tier = 2; after = () => openPack(bet>=10?'mega':'gold'); break;
+    case 'pair': { const p = SYM[res.find((x,k)=>res.filter(y=>y===x).length===2)].k;
+      if (p==='cash') cash = 1.2*B; else if (p==='bag') cash = 3*B; else if (p==='energy'){ S.energy += bet; label = `+${bet} ⚡`; }
+      else if (p==='rocket'){ cash = .6*B; addEv(2*bet); } else if (p==='shield') cash = .5*B; else if (p==='doge') cash = .8*B;
+      else if (p==='card'){ if (Math.random()<.5){ after = () => openPack('single'); label = '+1 CARD'; } else cash = .5*B; }
+      tier = cash>0 || label ? 1 : 0; break; }
+    default: cash = res.filter(x=>x===SI('cash')).length*.4*B + res.filter(x=>x===SI('bag')).length*.8*B;
+  }
+  if (r.type!=='pair' && r.type!=='none') winSyms = [true,true,true];
+  else if (r.type==='pair') winSyms = res.map(x => res.filter(y=>y===x).length===2);
+  if (tier>0 || cash>0) winGlow = 2.5;
+  cash = Math.round(cash);
+  if (cash > 0){ S.cash += cash; label = label ? `${label} +${money(cash)}` : `+${money(cash)}`; coinBurst(cpos.x, cpos.y, Math.min(40, 6 + tier*8), 380 + tier*80, cash>3*B?'bill':'coin'); if (tier<2) coinBurst(cpos.x,cpos.y,4,300,'coin'); }
+  if (label){ $('winS').textContent = label; $('winS').classList.add('on'); }
+  // sounds + juice
+  if (r.type==='bag'){ SFX.jackpot(); shake(14,.8); confetti(120); showBigWin('420 JACKPOT!', cash, 'The simulation is pleased.'); tweet('The Fortune Reactor just hit 420. Funding secured. 🚀'); say('big', true); }
+  else if (cash >= 7.9*B){ SFX.big(); shake(8,.5); showBigWin(cash >= 20*B ? 'MEGA WIN!' : 'BIG WIN!', cash, ''); if (S.spins>3) say('big'); }
+  else if (tier>=2){ SFX.win(); shake(5,.3); pop(cpos.x, cpos.y-40, label.split(' +')[0], '#ffcc33', 26); }
+  else if (cash > 0 || tier>0) SFX.small();
+  if (r.near && r.type==='pair' && SYM[nearSym]){ setTimeout(()=>{ SFX.near(); pop(cpos.x, cpos.y+10, 'SO CLOSE!', '#ff5ad1', 30); }, 150); say(S.spins===4 ? "That was almost a 420 JACKPOT. Almost. Spin again." : 'near', S.spins===4); }
+  // lucky numbers
+  if (S.spins % 420 === 0){ showOv(() => { openBox(`<div class="em">💸</div><h2>Spin #${S.spins}</h2><p>Funding secured.</p>${rw({e:42,pack:'gold'})}<div class="btns"><button class="btn gold" id="ok">Nice</button></div>`); $('ok').onclick = () => { closeOv(); grant({e:42,pack:'gold'}); }; }); tweet(`Reactor spin #${S.spins}. Funding secured.`); }
+  else if (S.spins % 69 === 0){ S.energy += 9; toast(`Spin #${S.spins}. <b>Nice.</b> +9 ⚡`); tweet(`Spin #${S.spins}. Nice.`); }
+  if (S.spins===1){ setTimeout(()=>{ say('firstwin', true); tweet(ERAS[0].tw); }, 900); }
+  if (S.spins===12) setTimeout(()=>say('Tip: tap BET to go TURBO or LUDICROUS. Bigger bets, bigger everything.', true), 1500);
+  if (after) setTimeout(after, r.type==='card' ? 500 : 700);
+  regen(); if (S.energy <= 5 && S.energy > 0) say('low');
+  updHud(true); save();
+  if (!after && !ovActive) maybeAuto();
+}
+function maybeAuto(){ if (autoSpin && !spinning && !ovActive){ clearTimeout(maybeAuto._t); maybeAuto._t = setTimeout(()=>{ if (autoSpin) doSpin(); }, 420); } }
+
+// =====================================================================
+// BIG WIN
+// =====================================================================
+function showBigWin(title, amount, sub){
+  showOv(() => {
+    $('bwT').textContent = title; $('bwS').textContent = sub || pick(['Line go up.','To the moon!','Ludicrous.','Much wow.']); $('bigwin').classList.add('on');
+    $('bwT').style.animation='none'; void $('bwT').offsetWidth; $('bwT').style.animation='';
+    const t0 = performance.now(); let lastC = 0;
+    (function count(){ const k = Math.min(1,(performance.now()-t0)/1300); $('bwN').textContent = money(amount*(1-Math.pow(1-k,3)));
+      if (performance.now()-lastC > 70 && k<1){ lastC = performance.now(); SFX.coin(); coinBurst(FW/2, FH*.55, 3, 520, Math.random()<.5?'coin':'bill'); }
+      if (k<1 && $('bigwin').classList.contains('on')) requestAnimationFrame(count); })();
+    confetti(60);
+    const ready = Date.now() + 700;
+    $('bigwin').onclick = () => { if (Date.now() < ready) return; $('bigwin').onclick = null; closeOv(); };
+    if (autoSpin) setTimeout(()=>{ if ($('bigwin').classList.contains('on') && $('bigwin').onclick) $('bigwin').onclick(); }, 2200);
+  });
+}
+
+// =====================================================================
+// ATTACK (rocket raid on a rival)
+// =====================================================================
+let revenge = -1;
+function attack(B){
+  const ri = revenge>=0 ? revenge : Math.floor(Math.random()*RIVALS.length), R = RIVALS[ri], isRev = revenge>=0; revenge = -1;
+  const rEra = Math.max(0, Math.min(10, S.era + (R.r>1 ? 1 : 0)));
+  const shielded = Math.random() < .25;
+  const bl = ERAS[rEra].b.slice(0,4);
+  openBox(`<div class="em">${R.f}</div><h2>${isRev?'REVENGE on ':'Rocket strike: '}${R.n}</h2><p>${R.tag}. Pick a target for your rocket${isRev?' (+50% revenge bonus)':''}.</p>
+    <div class="targets">${bl.map((b,i)=>`<button class="tg" data-i="${i}">${b[1]}<small>${b[0]}</small></button>`).join('')}</div><div id="atkR" style="min-height:24px"></div>`);
+  let done = false;
+  $('box').querySelectorAll('.tg').forEach(t => t.onclick = () => { if (done) return; done = true; SFX.whoosh();
+    const c = center(t), rk = document.createElement('div'); rk.textContent = '🚀'; rk.style.cssText = `position:fixed;left:${FW/2}px;top:${FH+20}px;font-size:44px;z-index:80;transform:translate(-50%,-50%) rotate(-45deg);transition:all .65s cubic-bezier(.5,0,.8,.6)`;
+    document.body.appendChild(rk); requestAnimationFrame(()=>{ rk.style.left = c.x+'px'; rk.style.top = c.y+'px'; rk.style.transform='translate(-50%,-50%) rotate(0deg) scale(.7)'; });
+    setTimeout(() => { rk.remove(); let pay;
+      if (shielded){ SFX.shield(); t.innerHTML = '🛡️<small>BLOCKED!</small>'; pay = Math.round(1.5*B); for (let k=0;k<20;k++) P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,g:0,l:.6,m:.6,r:0,vr:0,k:'spark',c:'#3de0ff',sz:8}); }
+      else { SFX.boom(); shake(16,.6); t.classList.add('hit'); t.innerHTML = '💥<small>DIRECT HIT!</small>'; pay = Math.round(4*B*(isRev?1.5:1)); for (let k=0;k<40;k++) P.push({x:c.x,y:c.y,vx:(Math.random()-.5)*600,vy:(Math.random()-.5)*600,g:200,l:.8,m:.8,r:0,vr:0,k:'spark',c:pick(['#ff5a36','#ffcc33','#fff']),sz:10}); }
+      S.rivals[ri].nw = Math.max(0, S.rivals[ri].nw*(shielded?1:.97));
+      $('atkR').innerHTML = `<div class="amt">+${money(pay)}</div><p style="margin:0 0 10px">${shielded?`${R.n} had a shield up. You still grabbed some loot.`:pick(ADV.attackW)}</p><div class="btns"><button class="btn gold" id="ok">Collect</button></div>`;
+      addEv(5*spinResult.bet);
+      $('ok').onclick = () => { S.cash += pay; const p = center($('cashP')); coinBurst(FW/2, FH/2, 25, 450, 'coin'); closeOv(); updHud(true); save();
+        if (S.spins < 10) tweet(`Sent a friendly rocket to @${R.n.replace(/ /g,'').toLowerCase()}. It's called competition, look it up.`); };
+    }, 680);
+  });
+}
+
+// =====================================================================
+// DOGE HEIST (pick 3 of 9 vault tiles)
+// =====================================================================
+function heist(B){
+  const ri = Math.floor(Math.random()*4), R = RIVALS[ri];
+  const vals = [3,2,1.5,1,1,.5,.5,0,0].sort(()=>Math.random()-.5).map(v=>Math.round(v*B));
+  let picks = 0, total = 0;
+  openBox(`<div class="em">🐕</div><h2>Doge Heist!</h2><p>Much vault. Very steal. Dig up <b>3</b> spots in ${R.n}'s vault.</p>
+    <div class="vault">${vals.map((v,i)=>`<button class="vt" data-i="${i}">🪨</button>`).join('')}</div><div id="hR" style="min-height:24px;font-weight:900">Picks left: 3</div>`);
+  $('box').querySelectorAll('.vt').forEach(t => t.onclick = () => { if (t.classList.contains('open') || picks>=3) return; picks++; const v = vals[+t.dataset.i]; total += v; SFX.dig();
+    t.classList.add('open'); t.innerHTML = v ? `💰<small>${money(v)}</small>` : '💨<small>empty</small>';
+    const c = center(t); if (v){ SFX.coin(); coinBurst(c.x,c.y,8,260,'coin'); } else SFX.near();
+    if (picks<3){ $('hR').textContent = `Picks left: ${3-picks}`; return; }
+    setTimeout(()=>{ $('box').querySelectorAll('.vt:not(.open)').forEach(u => { u.style.opacity=.45; const vv = vals[+u.dataset.i]; u.innerHTML = vv ? `💰<small>${money(vv)}</small>` : '💨'; });
+      $('hR').innerHTML = `<div class="amt">+${money(total)}</div><div class="btns"><button class="btn gold" id="ok">Such profit. Collect</button></div>`; SFX.win();
+      $('ok').onclick = () => { S.cash += total; coinBurst(FW/2, FH/2, 30, 450, 'bill'); closeOv(); updHud(true); save(); }; }, 450);
+  });
+}
+
+// =====================================================================
+// CARDS / PACKS (gacha)
+// =====================================================================
+function rollR(min){ let list = Object.entries(RAR_W).filter(([r])=>+r>=min).map(([r,w])=>[+r,w]); return wpick(list); }
+function setDone(si){ for (let k=0;k<6;k++) if (!S.cards[si*6+k]) return false; return true; }
+function openPack(type){
+  const P0 = type==='single' ? {n:1,min:1,name:'Innovation Card',e:'🃏'} : PACKS[type];
+  showOv(() => {
+    const before = SETS.map((s,i)=>setDone(i)); const got = [];
+    for (let k=0;k<P0.n;k++){ const r = k===0 ? rollR(P0.min) : rollR(1); let pool = CARDS.filter(c=>c.r===r);
+      if (P0.newc && k===0){ const un = CARDS.filter(c=>!S.cards[c.id] && c.r>=P0.min); if (un.length) pool = un; }
+      const c = pick(pool); const isNew = !S.cards[c.id]; S.cards[c.id] = (S.cards[c.id]||0)+1; if (!isNew) S.dupes++; got.push({c, isNew}); }
+    openBox(`<h2>${P0.e} ${P0.name}</h2><p style="margin-bottom:0">Tap to reveal</p><div class="pack">${got.map((g,i)=>`<div class="pc" data-i="${i}"><div class="b">🚀</div><div class="f ${g.c.r>=5?'r5':g.c.r===4?'r4':g.c.r===3?'r3':''}">${g.isNew?'<span class="new">NEW!</span>':''}<span class="e">${g.c.e}</span><span class="n">${g.c.n}</span><span class="s">${'★'.repeat(g.c.r)}</span><span class="n" style="color:#fff9;font-weight:700">${SETS[g.c.set].n}</span></div></div>`).join('')}</div>
+      <div class="btns"><button class="btn" id="ok">Reveal all</button></div>`);
+    const els = [...$('box').querySelectorAll('.pc')]; let shown = 0;
+    const flip = el => { if (el.classList.contains('fl')) return; el.classList.add('fl'); shown++; const g = got[+el.dataset.i]; SFX.flip();
+      if (g.c.r>=4){ setTimeout(()=>{ SFX.rare(); const c = center(el); coinBurst(c.x,c.y,18,300,'conf'); shake(6,.3); }, 250); }
+      if (shown===els.length){ $('ok').textContent = 'Collect'; } };
+    els.forEach(el => el.onclick = () => flip(el));
+    $('ok').onclick = () => { if (shown < els.length){ els.forEach((el,i)=>setTimeout(()=>flip(el), i*160)); return; }
+      closeOv(); SETS.forEach((s,i) => { if (!before[i] && setDone(i)) setComplete(i); }); updHud(true); save(); };
+  });
+}
+function setComplete(i){
+  const g = {cash: Math.round(30*spinBase()), e:30, doge:20};
+  showOv(() => { openBox(`<div class="em">🏅</div><h2>Set complete!</h2><p><b>${SETS[i].n}</b> collected. Much wow.</p>${rw(g)}<div class="btns"><button class="btn gold" id="ok">Claim</button></div>`);
+    SFX.big(); confetti(100); $('ok').onclick = () => { grant(g); coinBurst(FW/2, FH/2, 40, 500, 'bill'); closeOv(); updHud(true); save(); }; });
+  tweet(`Completed my ${SETS[i].n} collection. Much wow.`);
+}
+// =====================================================================
+// EMPIRE BUILD
+// =====================================================================
+const repairCost = i => Math.round(bCost(S.era, i, Math.max(0, S.lv[i]-1))*.4);
+function costOf(i){ if (S.dmg[i]) return repairCost(i); if (S.lv[i] >= 5) return Infinity; return bCost(S.era, i, S.lv[i]); }
+function cheapest(){ let bi = -1, bc = Infinity; for (let i=0;i<5;i++){ const c = costOf(i); if (c < bc){ bc = c; bi = i; } } return bi; }
+const level = () => 1 + Math.floor(S.stars/10);
+function upgrade(i, fromEl){
+  const c = costOf(i); if (!isFinite(c)) return; if (S.cash < c){ SFX.bad(); toast(`Need ${money(c-S.cash)} more. Spin the reactor! ⚛️`); return; }
+  S.cash -= c; S.nw += c; const p = fromEl ? center(fromEl) : {x:FW/2,y:FH/3};
+  if (S.dmg[i]){ S.dmg[i] = 0; toast(`🔧 ${ERAS[S.era].b[i][0]} repaired`); SFX.build(); }
+  else { const lv0 = level(); S.lv[i]++; S.stars++; slotPunch[i] = 1; SFX.build(); coinBurst(p.x, p.y, 14, 300, 'conf');
+    pop(p.x, p.y-20, `★ ${ERAS[S.era].b[i][0]}`, '#ffcc33', 20);
+    if (S.tut===2){ S.tut = 3; setTimeout(()=>say('Nice. Keep spinning and building. Max all 5 to launch your next company.', true), 600); } else if (Math.random()<.25) say('build');
+    if (level() > lv0){ S.energy += 5; S.doge += 3; SFX.level(); toast(`⭐ <b>Founder level ${level()}!</b> +5 ⚡ +3 Ð`); confetti(40); } }
+  if (S.lv.every(l=>l>=5) && S.dmg.every(d=>!d)) setTimeout(launchEra, 700);
+  updHud(true); if (curView==='build') renderBuild(); save();
+}
+function launchEra(){
+  const done = S.era, E = ERAS[done], g = {e:10+3*done, doge:15, pack:'gold'};
+  const final = done === ERAS.length-1;
+  showOv(() => {
+    openBox(`<div class="em">🚀</div><h2>${final?'MARS COLONY COMPLETE!':E.n.toUpperCase()+' LAUNCHED!'}</h2>
+      <p>${final?'You occupied Mars. Terraform and start a new empire with <b>×2 cash forever</b>.':`Next up: <b>${ERAS[done+1].n}</b>, ${ERAS[done+1].t.toLowerCase()}`}</p>${rw(g)}
+      <div class="btns"><button class="btn gold" id="ok">${final?'Terraform & go again':'Launch!'}</button></div>`);
+    SFX.jackpot(); confetti(160); shake(10,.6);
+    $('ok').onclick = () => { closeOv(); if (final){ S.colonies++; S.era = 0; S.cash = 0; dispCash = 0; } else S.era++; S.lv = [0,0,0,0,0]; S.dmg = [0,0,0,0,0]; grant(g);
+      smoke = []; tweet(final ? 'Occupy Mars. ✅ Terraforming the next one.' : ERAS[S.era].tw); say(`${E.n} launched. I'd tweet about it, but you already did. Twice.`, true);
+      updHud(true); if (curView==='build') renderBuild(); save(); };
+  });
+}
+
+// =====================================================================
+// EVENT: Launch Week (rolling 4h, auto-collect from spins)
+// =====================================================================
+function evRoll(){ const id = Math.floor(Date.now()/EV_LEN); if (S.ev.id !== id) S.ev = {id, pts:0, got:0}; }
+function addEv(n){ evRoll(); S.ev.pts += n; while (S.ev.got < EV_MS.length && S.ev.pts >= EV_MS[S.ev.got][0]){ const g = EV_MS[S.ev.got][1]; S.ev.got++;
+  toast(`🚀 <b>Launch Week</b> milestone ${S.ev.got}/${EV_MS.length}!`); SFX.win(); if (g.pack) grant(g); else { grant(g); pop(FW/2, 90, g.e?`+${g.e} ⚡`:`+${g.doge} Ð`, '#ff5ad1', 26); } } }
+function evModal(){ evRoll(); showOv(() => { openBox(`<div class="em">🚀</div><h2>Launch Week</h2><p>Every 🚀 on the reactor line (and every rocket attack) earns launch points. Rewards are collected automatically.<br><b style="color:var(--pink)">Ends in ${fmtT((S.ev.id+1)*EV_LEN-Date.now())}</b></p>
+  <div style="text-align:left">${EV_MS.map((m,i)=>`<div class="card" style="margin-bottom:6px;${i<S.ev.got?'opacity:.5':''}"><div class="ico" style="width:38px;height:38px;font-size:20px">${i<S.ev.got?'✅':m[1].pack?PACKS[m[1].pack].e:m[1].e?'⚡':'🪙'}</div><div class="info"><div class="t">${m[0]} pts</div><div class="d">${m[1].pack?PACKS[m[1].pack].name:m[1].e?`+${m[1].e} energy`:`+${m[1].doge} Dogecoin`}</div></div></div>`).join('')}</div>
+  <p>You have <b style="color:var(--gold)">${S.ev.pts}</b> pts</p><div class="btns"><button class="btn" id="ok">Let's go</button></div>`); $('ok').onclick = closeOv; }); }
+
+// =====================================================================
+// RIVALS: simulated moguls, leaderboard, raids on you
+// =====================================================================
+let lastRank = 0, rankMsgAt = 0, unread = 0;
+function rivalTick(dt){
+  const base = Math.max(S.nw, 1500);
+  S.rivals.forEach((r,i) => { const R = RIVALS[i], target = R.r*base + R.fl*(1+S.era*2); r.nw += (target - r.nw)*(1 - Math.exp(-dt/420)); });
+  const rk = rank(); if (lastRank && rk !== lastRank && Date.now()-rankMsgAt > 8000){ rankMsgAt = Date.now();
+    const sorted = board(); if (rk < lastRank){ const passed = sorted[rk]; toast(`📈 You passed <b>${passed.n}</b>! Now #${rk}`); SFX.win(); }
+    else { const by = sorted[rk-2]; toast(`📉 <b>${by.n}</b> passed you. Now #${rk}. Build back!`); } }
+  lastRank = rk;
+  // raids on you (online)
+  if (S.spins >= 25 && S.era >= 1 && !ovActive && !spinning){ if (!S.nextRaid) S.nextRaid = Date.now() + 200e3; if (Date.now() > S.nextRaid){ S.nextRaid = Date.now() + 240e3 + Math.random()*300e3; raid(true); } }
+}
+function board(){ const list = RIVALS.map((R,i)=>({n:R.n, f:R.f, tag:R.tag, nw:S.rivals[i].nw, i})); list.push({n:'You · Elan Tusk', f:'', nw:S.nw, me:true}); return list.sort((a,b)=>b.nw-a.nw); }
+function rank(){ return board().findIndex(x=>x.me)+1; }
+function raid(live){
+  const ri = Math.floor(Math.random()*5), R = RIVALS[ri];
+  if (S.shields > 0){ S.shields--; S.log.unshift({ri, b:-1, blocked:true, t:Date.now()}); if (live){ SFX.shield(); toast(`🛡️ ${R.n} attacked. <b>Shield blocked it!</b>`); say('shield'); } }
+  else { const opts = [0,1,2,3,4].filter(i => S.lv[i] > 0 && !S.dmg[i]);
+    if (!opts.length){ S.log.unshift({ri, b:-1, blocked:false, t:Date.now()}); return; }
+    const bi = pick(opts); let fixed = false; if (S.coo && Math.random()<.5) fixed = true; else S.dmg[bi] = 1;
+    S.log.unshift({ri, b:bi, blocked:false, fixed, era:S.era, t:Date.now()});
+    if (live){ SFX.bad(); shake(10,.5); toast(fixed ? `🕴️ ${R.n} hit your ${ERAS[S.era].b[bi][0]}. Your COO fixed it.` : `💥 <b>${R.n}</b> rocketed your <b>${ERAS[S.era].b[bi][0]}</b>!`);
+      if (!fixed) say(`${R.n} just torpedoed your ${ERAS[S.era].b[bi][0]}. Rude. Repair it, then get revenge in Rivals.`, true); } }
+  S.log = S.log.slice(0,12); unread++; updHud(true); if (curView==='rivals') renderRivals();
+}
+
+// =====================================================================
+// VIEWS
+// =====================================================================
+let curView = 'spin';
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { audio(); SFX.click(); go(b.dataset.v); });
+function go(v){ curView = v; document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('on', x.dataset.v===v)); document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id==='v-'+v));
+  if (v==='build') renderBuild(); if (v==='cards') renderCards(); if (v==='rivals'){ unread = 0; renderRivals(); } if (v==='shop') renderShop(); updHud(true); }
+const starsHtml = L => `<span class="stars">${'★'.repeat(L)}<span class="off">${'★'.repeat(5-L)}</span></span>`;
+function renderBuild(){
+  const E = ERAS[S.era], st = S.lv.reduce((a,b)=>a+b,0);
+  let h = `<div class="sec"><span>${E.n} · ${st}/25 ★</span><span>${S.colonies?`🪐 colony ×${Math.pow(2,S.colonies)}`:`Company ${S.era+1}/11`}</span></div>`;
+  E.b.forEach((b,i) => { const c = costOf(i), L = S.lv[i];
+    h += `<div class="card" id="bc${i}"><div class="ico">${L?b[1]:'🏗️'}</div><div class="info"><div class="t">${b[0]}</div><div class="d">${starsHtml(L)} ${S.dmg[i]?'<span class="dmg">· DAMAGED</span>':''}</div></div>
+      ${L>=5 && !S.dmg[i] ? '<span class="btn no">MAX</span>' : `<button class="btn ${S.dmg[i]?'red':''} ${S.cash>=c?'':'no'}" data-b="${i}">${S.dmg[i]?'REPAIR':L?'UPGRADE':'BUILD'}<small>${money(c)}</small></button>`}</div>`; });
+  h += `<div class="sec"><span>The road to Mars</span><span>${S.era+1}/11</span></div><div style="display:flex;flex-wrap:wrap;gap:6px">${ERAS.map((e,i)=>`<div class="rw1" style="font-size:11px;padding:5px 8px;${i===S.era?'border-color:var(--gold);color:var(--gold)':i<S.era?'opacity:.55':'opacity:.8'}">${i<S.era?'✅':i===S.era?'🔨':'🔒'} ${e.n}</div>`).join('')}</div>`;
+  if (S.era < 10) h += `<p style="font-size:12px;color:var(--dim);text-align:center;margin-top:12px">Max all 5 buildings to launch <b>${ERAS[S.era+1].n}</b> and boost every spin ×3.5.</p>`;
+  $('buildList').innerHTML = h;
+  $('buildList').querySelectorAll('[data-b]').forEach(b => b.onclick = () => upgrade(+b.dataset.b, b));
+}
+function renderCards(){
+  const own = CARDS.filter(c=>S.cards[c.id]).length;
+  let h = `<div class="sec"><span>Innovation Cards · ${own}/${CARDS.length}</span><span>${S.dupes} duplicates</span></div>
+    <div class="card"><div class="ico">♻️</div><div class="info"><div class="t">Trade duplicates</div><div class="d">5 dupes → Basic Pack · 15 dupes → Gold Pack</div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn ${S.dupes>=5?'':'no'}" id="tr5">5 → 📦</button><button class="btn gold ${S.dupes>=15?'':'no'}" id="tr15">15 → 🎁</button></div></div>`;
+  SETS.forEach((s,si) => { const d = setDone(si), n = s.c.filter((_,k)=>S.cards[si*6+k]).length;
+    h += `<div class="set ${d?'done':''}"><h3><span>${s.n}</span><span style="color:${d?'var(--good)':'var(--dim)'};font-size:13px">${d?'✅ COMPLETE':n+'/6'}</span></h3><div class="rw">Complete for 💵 big cash · ⚡30 · Ð20</div>
+      <div class="cgrid">${[0,1,2,3,4,5].map(k=>{ const c = CARDS[si*6+k], q = S.cards[c.id]||0; return `<div class="ic6 ${q?(c.r>=5?'r5':c.r===4?'r4':c.r===3?'r3':''):'miss'}" title="${c.n}">${q?c.e:'?'}<span class="s">${'★'.repeat(c.r)}</span>${q>1?`<span class="c">×${q}</span>`:''}</div>`; }).join('')}</div></div>`; });
+  h += `<p style="font-size:12px;color:var(--dim);text-align:center">Cards drop from 🃏 on the reactor, Launch Week, daily rewards and packs. 5★ cards are very rare.</p>`;
+  $('cardList').innerHTML = h;
+  $('tr5').onclick = () => { if (S.dupes<5) return; S.dupes -= 5; openPack('basic'); renderCards(); };
+  $('tr15').onclick = () => { if (S.dupes<15) return; S.dupes -= 15; openPack('gold'); renderCards(); };
+}
+function renderRivals(){
+  const b = board(), rk = rank();
+  let h = `<div class="card"><div class="ico">🛡️</div><div class="info"><div class="t">Shields ${'🛡️'.repeat(S.shields)}${'<span style="opacity:.25">🛡️</span>'.repeat(3-S.shields)}</div><div class="d">Each shield blocks one rival attack on your buildings.</div></div><button class="btn cy ${S.shields<3&&S.doge>=10?'':'no'}" id="bsh">+1<small>10 Ð</small></button></div>`;
+  if (rk > 1){ const ahead = b[rk-2]; h += `<div class="test" style="border-color:#3de0ff88;background:#3de0ff14;color:#bff6ff">📈 Pass <b>${ahead.n}</b>: build <b>${money(ahead.nw - S.nw + 1)}</b> more to climb to #${rk-1}.</div>`; }
+  h += `<div class="sec"><span>Mogul leaderboard</span><span>net worth</span></div>`;
+  b.forEach((x,i) => { h += `<div class="lb ${x.me?'me':''}"><span class="rk">${i===0?'👑':i+1}</span><span class="fa">${x.me?'<canvas class="avm" width="56" height="56" style="width:28px;height:28px;border-radius:50%"></canvas>':x.f}</span><span class="nm">${x.n}<small>${x.me?`Founder level ${level()}`:x.tag}</small></span><span class="nw">${money(x.nw)}</span></div>`; });
+  h += `<div class="sec"><span>Attack log</span></div>`;
+  if (!S.log.length) h += `<p style="font-size:12px;color:var(--dim);text-align:center">Quiet... for now. Rivals start sniffing around once you launch your second company.</p>`;
+  S.log.forEach((l,k) => { const R = RIVALS[l.ri]; const what = l.blocked ? 'attacked. <b style="color:var(--cyan)">Shield blocked it.</b>' : l.b<0 ? 'snooped around your empire.' : l.fixed ? `hit your ${ERAS[l.era].b[l.b][0]}. COO fixed it.` : `hit your <b>${ERAS[l.era]?.b[l.b]?.[0]||'build'}</b>.`;
+    h += `<div class="card"><div class="ico" style="font-size:24px">${R.f}</div><div class="info"><div class="t" style="font-size:13px">${R.n}</div><div class="d">${what} · ${fmtT(Date.now()-l.t)} ago</div></div>${l.blocked?'':`<button class="btn red" data-r="${l.ri}">REVENGE</button>`}</div>`; });
+  $('rivalList').innerHTML = h;
+  $('rivalList').querySelectorAll('.avm').forEach(drawAvatar);
+  $('bsh').onclick = () => { if (S.shields>=3 || S.doge<10) return; S.doge -= 10; S.shields++; SFX.shield(); renderRivals(); updHud(true); };
+  $('rivalList').querySelectorAll('[data-r]').forEach(bt => bt.onclick = () => { revenge = +bt.dataset.r; toast(`🎯 Your next 🚀🚀🚀 targets <b>${RIVALS[revenge].n}</b> for +50%`); SFX.click(); go('spin'); });
+}
+function offerEnd(){ const L = 6*3600e3; return (Math.floor(Date.now()/L)+1)*L; }
+function renderShop(){
+  let h = `<div class="test">🧪 <b>TEST MODE.</b> This store is a prototype: no real payment is taken and no card is ever asked for. Prices show what the real store would charge.</div>`;
+  if (!S.founder){ const f = SKUS[0]; h += `<div class="hero"><span class="big">🧥</span><div class="tag y" style="border-radius:0 0 0 10px">ONE-TIME</div><h2>Founder's Pack</h2><p>300 Ð · 200 ⚡ · Gold Pack<br>+ exclusive Founder hoodie for your avatar</p><button class="btn gold" data-sku="founder">$2.99 <small>test purchase</small></button></div>`; }
+  h += `<div class="sec"><span>⏰ Limited offer</span><span style="color:var(--pink)" id="offT">${fmtT(offerEnd()-Date.now())}</span></div>`;
+  SKUS.slice(1).forEach(s => { h += `<div class="card">${s.tag?`<div class="tag ${s.tag==='BEST VALUE'?'g':''}">${s.tag}</div>`:''}<div class="ico">${s.e}</div><div class="info"><div class="t">${s.n}</div><div class="d">${s.d}</div></div><button class="btn gold" data-sku="${s.sku}">$${s.p.toFixed(2)}<small>TEST</small></button></div>`;
+    if (s.sku==='fuel') h += `<div class="sec"><span>Dogecoin</span><span><span class="coin doge" style="width:14px;height:14px;font-size:9px">Ð</span> ${S.doge}</span></div>`; });
+  h += `<div class="sec"><span>Spend Dogecoin · advance faster</span></div>`;
+  SPENDS.forEach(s => { const own = (s.id==='coo'&&S.coo)||(s.id==='mult'&&S.mult); const can = !own && S.doge>=s.c && !(s.id==='shield'&&S.shields>=3);
+    h += `<div class="card"><div class="ico">${s.e}</div><div class="info"><div class="t">${s.n}</div><div class="d">${s.d}</div></div><button class="btn cy ${can?'':'no'}" data-sp="${s.id}">${own?'OWNED':s.c+' Ð'}</button></div>`; });
+  h += `<p style="font-size:12px;color:var(--dim);text-align:center;line-height:1.5">Free Dogecoin: daily streak, founder levels, Launch Week, set completions and company launches.</p>`;
+  $('shopList').innerHTML = h;
+  $('shopList').querySelectorAll('[data-sku]').forEach(b => b.onclick = () => purchaseFlow(SKUS.find(s=>s.sku===b.dataset.sku)));
+  $('shopList').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => spend(b.dataset.sp));
+}
+function revRate(){ return A(S.era)*cashMult()*(S.lv.reduce((a,b)=>a+b,0)+2)*1.2*(S.coo?2:1); } // $ per hour
+function spend(id){ const s = SPENDS.find(x=>x.id===id); if ((id==='coo'&&S.coo)||(id==='mult'&&S.mult)) return;
+  if (S.doge < s.c){ SFX.bad(); toast('Not enough Dogecoin. Much sad.'); return; } if (id==='shield' && S.shields>=3) return;
+  S.doge -= s.c; SFX.win();
+  if (id==='refill'){ S.energy += 50; toast('⚡ <b>+50 energy</b>. Reactor go brrr.'); go('spin'); }
+  if (id==='skip'){ const v = Math.round(revRate()*4); S.cash += v; showBigWin('TIME SKIP!', v, '4 hours of revenue, right now.'); }
+  if (id==='shield'){ S.shields++; SFX.shield(); }
+  if (id==='gold') openPack('gold'); if (id==='mega') openPack('mega');
+  if (id==='coo'){ S.coo = true; toast('🕴️ <b>COO hired.</b> Revenue ×2, 12h offline, auto-repairs.'); }
+  if (id==='mult'){ S.mult = true; toast('🪐 <b>Mars Multiplier!</b> Every spin pays ×2 forever.'); }
+  updHud(true); if (curView==='shop') renderShop(); save(); }
+
+// =====================================================================
+// PAYMENTS: the single slot where real money will plug in.
+// Today: MockProvider fakes success. Later: a provider that asks a small
+// backend to create a Stripe Checkout Session (web) or uses StoreKit / Play
+// Billing (native), and grantSku() runs only after the server verifies the
+// payment (webhook / receipt) against an online player account + cloud save.
+// =====================================================================
+const MockProvider = { name:'test', purchase(sku){ return new Promise(r => setTimeout(()=>r({ok:true, id:'test_'+Date.now().toString(36), sku:sku.sku, price:sku.p}), 900)); } };
+const Payments = { provider: MockProvider, buy(sku){ return this.provider.purchase(sku); } };
+function grantSku(sku, rc){ const g = sku.g; if (g.hoodie){ S.hoodie = true; drawAvatar($('avC')); } if (sku.sku==='founder') S.founder = true;
+  grant({e:g.e, doge:g.doge, pack:g.pack}); S.receipts.push({id:rc.id, sku:sku.sku, price:sku.p, test:true, at:Date.now()}); save(); }
+function purchaseFlow(sku){
+  showOv(() => {
+    openBox(`<div class="em">${sku.e}</div><h2>${sku.n}</h2><p>${sku.d}</p><div class="amt">$${sku.p.toFixed(2)}</div>
+      <div class="test">TEST MODE: this is a <b>test purchase</b>. Nothing is charged and no card is needed.</div>
+      <div class="btns"><button class="btn gold" id="ok">Complete test purchase</button><button class="btn no" id="no">Cancel</button></div>`);
+    $('no').onclick = closeOv;
+    $('ok').onclick = async () => { $('box').innerHTML = `<h2>Processing…</h2><div style="font-size:44px;animation:orb 1s infinite">🚀</div><p>Test mode</p>`;
+      const r = await Payments.buy(sku);
+      if (!r.ok){ openBox(`<h2>Purchase failed</h2><p>Nothing was charged.</p><div class="btns"><button class="btn" id="ok2">OK</button></div>`); $('ok2').onclick = closeOv; return; }
+      openBox(`<div class="em">🎉</div><h2>Thank you, Founder!</h2><p>${sku.d}</p><div class="btns"><button class="btn gold" id="ok2">Let's go</button></div>`);
+      SFX.big(); confetti(120);
+      $('ok2').onclick = () => { closeOv(); grantSku(sku, r); updHud(true); if (curView==='shop') renderShop(); }; };
+  });
+}
+function outOfEnergy(){
+  say('out', true);
+  showOv(() => {
+    const fuel = SKUS[1];
+    openBox(`<div class="em">⛽</div><h2>Out of fuel!</h2><p>The reactor needs energy. +1 ⚡ every 90 seconds<br><b style="color:var(--gold)">Next in ${fmtT(REGEN-(Date.now()-S.eAt))}</b> · full in ${fmtT((ENERGY_CAP-S.energy)*REGEN-(Date.now()-S.eAt))}</p>
+      <div class="card" style="text-align:left"><div class="ico">⚡</div><div class="info"><div class="t">Refill +50 ⚡</div><div class="d">Spend 20 Dogecoin (you have ${S.doge})</div></div><button class="btn cy ${S.doge>=20?'':'no'}" id="r1">20 Ð</button></div>
+      <div class="card" style="text-align:left;border-color:var(--pink)"><div class="tag">-50% · ${fmtT(offerEnd()-Date.now())}</div><div class="ico">⛽</div><div class="info"><div class="t">Launch Fuel</div><div class="d">150 ⚡ + Mega Pack</div></div><button class="btn gold" id="r2">$2.99<small>TEST</small></button></div>
+      <div class="btns"><button class="btn no" id="no">I'll wait (build & check cards)</button></div>`);
+    $('no').onclick = closeOv;
+    $('r1').onclick = () => { if (S.doge<20){ closeOv(); go('shop'); return; } S.doge -= 20; S.energy += 50; SFX.win(); closeOv(); updHud(true); };
+    $('r2').onclick = () => { closeOv(); purchaseFlow(fuel); };
+  });
+}
+
+// =====================================================================
+// HUD
+// =====================================================================
+let dispCash = S.cash, hudAt = 0;
+function updBet(){ const b = BETS.find(x=>x[0]===S.bet) || BETS[0]; $('betBtn').innerHTML = `BET ×${b[0]}<small>${b[1]}</small>`; }
+function updSpinBtn(){ const sb = $('spinBtn'); sb.classList.toggle('auto', autoSpin); sb.classList.toggle('empty', S.energy < 1);
+  sb.innerHTML = autoSpin ? 'AUTO<small>tap to stop</small>' : S.energy < 1 ? 'REFUEL<small>out of energy</small>' : 'SPIN<small>hold for auto</small>'; }
+function updHud(force){
+  const now = Date.now(); if (!force && now - hudAt < 100) return; hudAt = now; regen(); evRoll();
+  $('cashN').textContent = money(dispCash); $('dogeN').textContent = S.doge; $('lvl').textContent = level();
+  $('shieldP').innerHTML = '🛡️'.repeat(S.shields) + '<span style="opacity:.25">' + '🛡️'.repeat(3-S.shields) + '</span>';
+  $('enV').textContent = S.energy; $('enC').textContent = ENERGY_CAP; $('enBar').firstElementChild.style.width = Math.min(100, S.energy/ENERGY_CAP*100)+'%';
+  $('enT').textContent = S.energy >= ENERGY_CAP ? (S.energy > ENERGY_CAP ? 'overcharged!' : 'full') : `+1 in ${fmtT(REGEN-(now-S.eAt))}`;
+  const nm = EV_MS[S.ev.got]; $('evT').textContent = fmtT((S.ev.id+1)*EV_LEN - now); $('evBar').style.width = nm ? Math.min(100, (S.ev.pts - (S.ev.got?EV_MS[S.ev.got-1][0]:0))/(nm[0]-(S.ev.got?EV_MS[S.ev.got-1][0]:0))*100)+'%' : '100%';
+  $('rkN').textContent = '#'+rank();
+  // quick-build signpost
+  const E = ERAS[S.era], st = S.lv.reduce((a,b)=>a+b,0); $('eraName').innerHTML = `${E.n}<small>${E.t}</small>`; $('eraStars').textContent = `★ ${st}/25`;
+  const ci = cheapest();
+  if (ci >= 0){ const c = costOf(ci), b = E.b[ci]; $('qI').textContent = S.dmg[ci] ? '🔥' : b[1];
+    $('qT').textContent = S.dmg[ci] ? `Repair ${b[0]}` : `${S.lv[ci]?'Upgrade':'Build'} ${b[0]} ${S.lv[ci]?'★'+(S.lv[ci]+1):''}`;
+    $('qD').textContent = S.cash >= c ? `${money(c)} · ready!` : `${money(c)} · ${money(c-S.cash)} to go`;
+    $('qBar').style.width = Math.min(100, S.cash/c*100)+'%'; const qb = $('qB'); qb.className = 'btn' + (S.cash>=c ? '' : ' no') + (S.dmg[ci]?' red':''); qb.textContent = S.dmg[ci] ? 'REPAIR' : S.lv[ci] ? 'UPGRADE' : 'BUILD';
+    if (S.tut>=2 && S.tut<3 && S.cash>=c) qb.style.animation = 'pulse 1s infinite'; else qb.style.animation = ''; }
+  $('spinBtn').style.animation = (S.tut<=1 && !spinning) ? 'pulse 1.1s infinite' : '';
+  updSpinBtn();
+  const bd = document.querySelectorAll('#nav .bd');
+  const canB = ci>=0 && S.cash >= costOf(ci); bd[1].classList.toggle('on', canB && curView!=='build'); bd[1].textContent = '!';
+  bd[2].classList.toggle('on', S.dupes>=5); bd[2].textContent = S.dupes>=15 ? '🎁' : '♻';
+  bd[3].classList.toggle('on', unread>0); bd[3].textContent = unread;
+  bd[4].classList.toggle('on', !S.founder && S.spins>=20); bd[4].textContent = '★';
+  if ($('offT')) $('offT').textContent = fmtT(offerEnd()-now);
+  if (Date.now() > advUntil) $('adv').classList.remove('on');
+}
+$('adv').onclick = () => { $('adv').classList.remove('on'); advUntil = 0; };
+$('qB').onclick = () => { audio(); const ci = cheapest(); if (ci>=0) upgrade(ci, $('qB')); };
+$('eraCard').addEventListener('click', e => { if (e.target.closest('#quick')) return; audio(); go('build'); });
+$('betBtn').onclick = () => { audio(); SFX.click(); const idx = BETS.findIndex(b=>b[0]===S.bet); let n = (idx+1) % BETS.length; if (BETS[n][0] > Math.max(S.energy,1)) n = 0; S.bet = BETS[n][0]; updBet();
+  if (S.bet===5) say("LUDICROUS mode. Five times the energy, five times the everything.", true); if (S.bet===69) say('Nice.', true); };
+$('enPlus').onclick = () => { audio(); go('shop'); };
+$('dogeP').onclick = () => { audio(); go('shop'); };
+$('shieldP').onclick = () => { audio(); go('rivals'); };
+$('rkChip').onclick = () => { audio(); go('rivals'); };
+$('evChip').onclick = () => { audio(); evModal(); };
+// SPIN button: tap = spin, hold = autospin
+(() => { const sb = $('spinBtn'); let t = null, held = false;
+  sb.addEventListener('pointerdown', e => { e.preventDefault(); audio(); sb.classList.add('down'); held = false; clearTimeout(t);
+    t = setTimeout(()=>{ held = true; if (S.energy>0){ autoSpin = true; updSpinBtn(); toast('🔁 <b>AUTOSPIN ON</b> · tap to stop'); doSpin(); } }, 550); });
+  const up = e => { sb.classList.remove('down'); clearTimeout(t); if (e.type!=='pointerup') return; if (!held){ if (autoSpin){ autoSpin = false; updSpinBtn(); } else doSpin(); } };
+  sb.addEventListener('pointerup', up); sb.addEventListener('pointercancel', up); sb.addEventListener('pointerleave', e => { sb.classList.remove('down'); clearTimeout(t); });
+})();
+window.addEventListener('keydown', e => { if (e.code==='Space'){ e.preventDefault(); audio(); if ($('splash').style.display!=='none') return; doSpin(); } if (e.key==='m'){ S.muted=!S.muted; if (master) master.gain.value = S.muted?0:.5; toast(S.muted?'🔇 muted':'🔊 sound on'); } });
+
+// =====================================================================
+// DAILY STREAK + WELCOME BACK
+// =====================================================================
+function checkDaily(){
+  if (S.lastDaily === today()) return;
+  const y = new Date(Date.now()-864e5), yk = y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(); const broken = S.lastDaily && S.lastDaily !== yk && S.streak > 1;
+  S.streak = S.lastDaily === yk ? S.streak+1 : 1; S.lastDaily = today(); const idx = (S.streak-1) % 7, g0 = DAILY[idx], g = Object.assign({}, g0); if (g.cash) g.cash = Math.round(g.cash*spinBase());
+  showOv(() => {
+    openBox(`<h2>📅 Daily Launch Bonus</h2><p>${broken?'Your streak reset 😤 Don\'t break it again!':`Day ${S.streak} streak! Come back tomorrow for more.`}</p>
+      <div class="cal">${DAILY.map((d,i)=>`<div class="day ${i<idx?'got':''} ${i===idx?'now':''} ${i===6?'d7':''}"><span class="e">${d.pack?PACKS[d.pack].e:d.e?'⚡':d.doge?'🪙':'💵'}</span>Day ${i+1}<br>${d.e?d.e+'⚡':d.doge?d.doge+'Ð':d.cash?'Cash':''}${d.pack&&d.e?' +💎':''}</div>`).join('')}</div>
+      ${rw(g)}<div class="btns"><button class="btn gold" id="ok">Claim</button></div>`);
+    $('ok').onclick = () => { SFX.big(); confetti(50); closeOv(); grant(g); updHud(true); save(); };
+  });
+}
+function welcomeBack(){
+  const away = Date.now() - S.lastSeen; if (away < 120e3 || S.spins < 3) return;
+  const cap = (S.coo?12:4)*3600e3, rev = Math.round(revRate()*Math.min(away,cap)/3600e3);
+  const nRaids = S.spins >= 25 && S.era >= 1 ? Math.min(3, Math.floor(away/3600e3*1.2)) : 0; const before = S.log.length;
+  for (let k=0;k<nRaids;k++) raid(false);
+  const raids = S.log.slice(0, Math.min(nRaids, S.log.length));
+  showOv(() => {
+    openBox(`<div class="em">👋</div><h2>Welcome back, Founder</h2><p>You were away ${fmtT(away)}${away>cap?` (revenue capped at ${cap/3600e3}h)`:''}.</p>
+      <div class="card" style="text-align:left"><div class="ico">🏢</div><div class="info"><div class="t">Empire revenue</div><div class="d">${ERAS[S.era].n} kept earning</div></div><b style="color:var(--gold)">+${money(rev)}</b></div>
+      <div class="card" style="text-align:left"><div class="ico">⚡</div><div class="info"><div class="t">Energy recharged</div><div class="d">Reactor fuel: ${S.energy}/${ENERGY_CAP}</div></div></div>
+      ${raids.length?`<div class="card" style="text-align:left;align-items:flex-start"><div class="ico">⚔️</div><div class="info"><div class="t">Rival attacks</div>${raids.map(l=>`<div class="d">${RIVALS[l.ri].f} <b>${RIVALS[l.ri].n}</b> ${l.blocked?'🛡️ blocked by your shield':l.b<0?'snooped around':l.fixed?'hit you, COO fixed it':'💥 hit your '+ERAS[l.era].b[l.b][0]}</div>`).join('')}${raids.some(l=>!l.blocked&&l.b>=0&&!l.fixed)?'<div class="d" style="color:var(--pink)">Repair, then get revenge in Rivals.</div>':''}</div></div>`:''}
+      <div class="btns"><button class="btn gold" id="x2">Collect ×3 <small>10 Ð</small></button><button class="btn" id="ok">Collect</button></div>
+      ${S.coo?'':'<p style="font-size:12px;margin-top:10px">Hire a 🕴️ COO to double revenue and earn for 12h.</p>'}`);
+    const col = m => { S.cash += rev*m; coinBurst(FW/2, FH/2, 30, 450, 'bill'); SFX.win(); closeOv(); updHud(true); save(); };
+    $('ok').onclick = () => col(1); $('x2').onclick = () => { if (S.doge < 10){ SFX.bad(); return; } S.doge -= 10; col(3); };
+  });
+}
+
+// =====================================================================
+// MAIN LOOP + BOOT
+// =====================================================================
+let last = performance.now(), rivAcc = 0;
+function frame(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  dispCash += (S.cash - dispCash) * Math.min(1, dt*8); if (Math.abs(S.cash-dispCash) < 1) dispCash = S.cash;
+  try{ drawReels(now, dt); }catch(e){ console.warn(e); }
+  const t = now/1000; scenes.forEach(sc => { try{ drawScene(sc, t, dt); }catch(e){ console.warn(e); } });
+  try{ drawFx(dt); }catch(e){ console.warn(e); P = []; }
+  rivAcc += dt; if (rivAcc > 1){ rivalTick(rivAcc); rivAcc = 0; }
+  updHud(false);
+  requestAnimationFrame(frame);
+}
+function boot(){
+  resizeFx(); addEventListener('resize', resizeFx); drawAvatar($('avC')); updBet(); $('odo').textContent = String(S.spins).padStart(5,'0');
+  evRoll(); lastRank = rank(); updHud(true); requestAnimationFrame(frame);
+  const start = () => { audio(); SFX.lever(); $('splash').style.transition='opacity .4s'; $('splash').style.opacity='0'; setTimeout(()=>$('splash').style.display='none', 400);
+    if (S.tut===0){ S.tut = 1; setTimeout(()=>say('welcome', true), 500); }
+    else { welcomeBack(); setTimeout(()=>say('tip'), 4000); }
+    checkDaily(); S.lastSeen = Date.now(); save(); };
+  $('startB').onclick = start;
+  if (S.tut > 0){ $('startB').textContent = 'CONTINUE'; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); else { welcomeBack(); checkDaily(); S.lastSeen = Date.now(); } });
+}
+boot();
+})();
+</script>
+</body>
+</html>
